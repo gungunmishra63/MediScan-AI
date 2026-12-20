@@ -14,7 +14,9 @@
 - [x] Document local dataset layout; keep raw data outside Git.
 - [x] Add PyTorch multi-label Dataset and consistent image transforms.
 - [x] Add unit tests for label parsing and patient split isolation.
-- [ ] Run preprocessing after the dataset is available locally.
+- [x] Add a Google Colab notebook that downloads the real NIH ChestX-ray14 dataset from its Kaggle mirror and runs the project pipeline.
+- [ ] Execute the notebook with Kaggle credentials and confirm all 112,120 images and metadata are present.
+- [ ] Run preprocessing after the dataset is downloaded.
 - [ ] Review class balance and image quality.
 
 ## Phase 3 — Deep learning

@@ -3,3 +3,44 @@
 .agent-box{margin-top:16px;padding:14px;border-radius:9px;background:#132d36;border:1px solid #315b60}.agent-box strong,.evidence-list strong{font-size:12px;color:#83ddd5}.agent-box p{font-size:13px;line-height:1.65;color:#c0d0dc}.evidence-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}.evidence-list a{font-size:12px;color:#9bd9e0;text-decoration:none;overflow-wrap:anywhere}.evidence-list a:hover{text-decoration:underline}
 
 .gradcam-box{margin-top:16px;padding:14px;border-radius:9px;background:#121f31;border:1px solid #3b536c;display:flex;flex-direction:column;gap:10px}.gradcam-box>strong{font-size:12px;color:#9bd9e0}.gradcam-box img{display:block;max-width:100%;max-height:420px;object-fit:contain;align-self:center;border-radius:7px;background:#05080d}.gradcam-box p{margin:0}
+
+
+.evaluation-section{margin:24px 0;background:#101b2a;border:1px solid #26384d;border-radius:18px;padding:28px;box-shadow:0 18px 50px #0002}
+.eval-heading{display:flex;justify-content:space-between;align-items:start;gap:20px}
+.eval-heading h2{display:flex;align-items:center;gap:10px;font-size:23px;margin:8px 0;color:#e8edf7}
+.eval-heading h2 svg{color:#70d7d1}
+.eval-intro{max-width:650px;color:#91a4ba;font-size:13px;line-height:1.65;margin:0}
+.eval-upload{flex-shrink:0;display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border:1px solid #477078;border-radius:9px;color:#8ce0d8;font-size:12px;font-weight:700;cursor:pointer;background:#132d36}
+.eval-upload input{display:none}
+.eval-empty{min-height:170px;margin-top:22px;border:1px dashed #405a70;border-radius:12px;background:#0b1421;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:24px;color:#70d7d1}
+.eval-empty strong{font-size:14px;color:#dce7f3}
+.eval-empty span{max-width:580px;color:#91a4ba;font-size:12px;line-height:1.6}
+.eval-empty code{color:#cce5e7}
+.eval-loaded{display:flex;align-items:center;gap:8px;color:#8be0b7;font-size:12px;margin:20px 0 12px}
+.eval-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.eval-stat{padding:15px;background:#0b1523;border:1px solid #293b50;border-radius:10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.eval-stat span{color:#91a4ba;font-size:11px}
+.eval-stat strong{color:#82ded6;font-size:25px;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.eval-stat small{color:#71869e;font-size:10px}
+.eval-chart-panel,.eval-table-wrap{margin-top:16px;padding:17px;border-radius:11px;border:1px solid #293d52;background:#0c1625}
+.eval-chart-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.eval-chart-head>div{display:flex;flex-direction:column;gap:5px}
+.eval-chart-head strong,.eval-table-wrap>strong{font-size:13px;color:#dce7f3}
+.eval-chart-head small,.eval-metric-help{font-size:10px;color:#8398af}
+.eval-chart-head select{background:#14283a;border:1px solid #3b526a;border-radius:7px;color:#dce7f3;padding:8px;font-size:11px}
+.eval-metric-help{margin:12px 0}
+.eval-bars{display:flex;flex-direction:column;gap:11px}
+.eval-bar-row{display:grid;grid-template-columns:150px minmax(50px,1fr) 48px;align-items:center;gap:12px}
+.eval-bar-row>span{font-size:11px;color:#b7c6d6;overflow-wrap:anywhere}
+.eval-bar-row>strong{text-align:right;font-size:11px;color:#8be0d8;font-variant-numeric:tabular-nums}
+.eval-bar-track{height:9px;background:#1b2b3c;border-radius:20px;overflow:hidden}
+.eval-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#3c9d9c,#79ddd2)}
+.eval-table-wrap>strong{display:block;margin-bottom:13px}
+.eval-table-scroll{overflow-x:auto}
+.eval-table{border-collapse:collapse;width:100%;min-width:760px;font-size:10px;text-align:right}
+.eval-table th{color:#89a0b8;font-weight:650;white-space:nowrap}
+.eval-table td{color:#c2d0de;font-variant-numeric:tabular-nums}
+.eval-table th,.eval-table td{padding:10px 8px;border-bottom:1px solid #24364a}
+.eval-table th:first-child,.eval-table td:first-child{text-align:left;color:#d9e6f1}
+.eval-disclaimer{font-size:10px;line-height:1.6;color:#8498ae;margin:14px 0 0}
+@media(max-width:720px){.evaluation-section{padding:18px}.eval-heading{flex-direction:column}.eval-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.eval-bar-row{grid-template-columns:105px minmax(35px,1fr) 42px;gap:8px}.eval-chart-head{align-items:flex-start;flex-direction:column}.eval-chart-head select{width:100%}}

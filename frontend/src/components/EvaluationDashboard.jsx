@@ -122,16 +122,16 @@ export default function EvaluationDashboard() {
         <strong>Disease-wise metric details</strong>
         <div className="eval-table-scroll">
           <table className="eval-table">
-            <thead><tr><th>Finding</th><th>Positive support</th><th>Negative support</th><th>Precision</th><th>Recall</th><th>F1</th><th>Specificity</th><th>ROC-AUC</th><th>Avg. precision</th></tr></thead>
+            <thead><tr><th>Finding</th><th>Threshold*</th><th>Positive support</th><th>Negative support</th><th>Precision</th><th>Recall</th><th>F1</th><th>Specificity</th><th>ROC-AUC</th><th>Avg. precision</th></tr></thead>
             <tbody>{report.per_label.map(row => <tr key={row.label}>
-              <td>{row.label}</td><td>{row.support_positive ?? '—'}</td><td>{row.support_negative ?? '—'}</td>
+              <td>{row.label}</td><td>{formatMetric(row.threshold)}</td><td>{row.support_positive ?? '—'}</td><td>{row.support_negative ?? '—'}</td>
               <td>{formatMetric(row.precision)}</td><td>{formatMetric(row.recall_sensitivity)}</td><td>{formatMetric(row.f1)}</td>
               <td>{formatMetric(row.specificity)}</td><td>{formatMetric(row.roc_auc)}</td><td>{formatMetric(row.average_precision)}</td>
             </tr>)}</tbody>
           </table>
         </div>
       </div>
-      <p className="eval-disclaimer">{summary.warning || 'Research evaluation only. These scores are not calibrated clinical probabilities.'} The 0.5 threshold is an initial reporting baseline, not a clinical cutoff.</p>
+      <p className="eval-disclaimer">{summary.warning || 'Research evaluation only. These scores are not calibrated clinical probabilities.'} *Thresholds are selected per label using the validation split to maximize F1; they are research operating points, not clinical cutoffs.</p>
     </>}
   </section>
 }

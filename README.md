@@ -21,6 +21,15 @@
 > [!CAUTION]
 > **Research and education only — not a medical device.** MediScan AI is not intended to diagnose, treat, triage, or rule out any condition. Its outputs are experimental, may be wrong, and must not guide clinical decisions. It is not a substitute for assessment by a qualified healthcare professional.
 
+## 🧭 Explore this project
+
+| [Overview](#-what-is-mediscan-ai) | [Architecture](#-system-architecture) | [ML approach](#-machine-learning-approach) |
+|---|---|---|
+| [Project status](#-current-project-status) | [Run the pipeline](#-run-the-real-ml-pipeline) | [Local setup](#-local-development) |
+| [Tests](#-tests-and-quality-checks) | [Responsible use](#-privacy-safety-and-responsible-use) | [Roadmap](#️-roadmap) |
+
+---
+
 ## ✨ What is MediScan AI?
 
 MediScan AI is an end-to-end research prototype for exploring multi-label chest X-ray classification. It brings together a PyTorch image model, class-specific Grad-CAM visualizations, a FastAPI service, a React dashboard, optional MySQL persistence, and optional AI-assisted literature workflows.

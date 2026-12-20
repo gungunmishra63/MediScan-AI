@@ -32,6 +32,10 @@ def test_per_label_metrics_report_perfect_separable_class():
     assert rows[0]["specificity"] == pytest.approx(1.0)
     assert rows[0]["roc_auc"] == pytest.approx(1.0)
     assert rows[0]["average_precision"] == pytest.approx(1.0)
+    assert rows[0]["true_positive"] == 2
+    assert rows[0]["false_positive"] == 0
+    assert rows[0]["true_negative"] == 2
+    assert rows[0]["false_negative"] == 0
 
 
 def test_undefined_ranking_metrics_are_null():

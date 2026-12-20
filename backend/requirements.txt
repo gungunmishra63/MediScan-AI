@@ -1,0 +1,21 @@
+# API
+fastapi
+uvicorn[standard]
+python-multipart
+pydantic
+pydantic-settings
+
+# Imaging and data
+pillow
+numpy
+
+# MySQL persistence
+sqlalchemy
+pymysql
+
+# HTTP and configuration
+httpx
+python-dotenv
+
+# Testing
+pytest

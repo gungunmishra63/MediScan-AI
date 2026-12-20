@@ -40,5 +40,19 @@ python -m ml.training.train_baseline --splits-dir ml/data/processed/splits --ima
 
 If the runtime has no internet access for pretrained weights, add `--no-pretrained`. Install the PyTorch build appropriate to the runtime using https://pytorch.org/get-started/locally/.
 
+## Grad-CAM explainability
+- `explainability/gradcam.py`: class-specific Grad-CAM generation and overlay helper.
+- `explainability/generate_gradcam.py`: command-line tool to save the original input, heatmap, and overlay as PNG files.
+- `requirements-explainability.txt`: optional visualization dependencies.
+
+Install the visualization dependencies and run after training:
+```powershell
+python -m pip install -r ml/requirements-explainability.txt
+python -m ml.explainability.generate_gradcam --image ml/data/raw/images/images_001/00000001_000.png --checkpoint ml/artifacts/resnet18_best.pt --label Atelectasis
+```
+Replace the example image path with an image that exists in your local NIH dataset. PNG outputs are saved to `ml/artifacts/gradcam/` and are intentionally excluded from Git.
+
+See [Grad-CAM documentation](explainability/README.md) and the [workflow diagram](../docs/images/gradcam-workflow.svg).
+
 ## Next
 After data becomes available, run preprocessing, integrity checks, and class-balance review before training. Then evaluate on the held-out test split; do not use the test split to tune the model.

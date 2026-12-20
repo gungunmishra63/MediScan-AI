@@ -1,6 +1,6 @@
 """Minimal ORM models aligned with database/schema/001_initial.sql."""
 from datetime import datetime
-from sqlalchemy import DateTime, Float, ForeignKey, String, func
+from sqlalchemy import DateTime, Float, ForeignKey, String, Text, JSON, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db import Base
 
@@ -12,6 +12,8 @@ class Analysis(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="completed")
     model_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
     model_version: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    agent_explanation: Mapped[str | None] = mapped_column(Text, nullable=True)
+    verification_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     findings: Mapped[list["AnalysisFinding"]] = relationship(back_populates="analysis", cascade="all, delete-orphan")
 

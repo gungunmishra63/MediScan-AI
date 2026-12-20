@@ -18,11 +18,12 @@
 - [ ] Review class balance and image quality.
 
 ## Phase 3 — Deep learning
-- Establish a baseline and select a transfer-learning architecture.
-- Train on Colab/Kaggle GPU if required.
-- Track seeds and experiment configurations.
-- Evaluate with class-wise metrics and error analysis.
-- Keep model artifacts out of Git; document retrieval.
+- [x] Add ResNet-18 multi-label baseline architecture.
+- [x] Add BCEWithLogitsLoss training loop and reproducible seed handling.
+- [x] Add validation metrics and best-checkpoint saving.
+- [ ] Run training after the dataset and runtime are available.
+- [ ] Evaluate once on the held-out test split and perform error analysis.
+- [ ] Track experiments and keep model artifacts out of Git.
 
 ## Phase 4 — Explainability
 - Implement Grad-CAM for the selected architecture.

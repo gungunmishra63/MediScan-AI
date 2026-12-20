@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     max_upload_bytes: int = 10 * 1024 * 1024
     allowed_image_types: tuple[str, ...] = ("image/jpeg", "image/png")
-    model_path: str = "../ml/artifacts/resnet18_best.pt"
+    model_path: str = "ml/artifacts/resnet18_best.pt"
     model_device: str = "cpu"
     mysql_host: str = "127.0.0.1"
     mysql_port: int = 3306

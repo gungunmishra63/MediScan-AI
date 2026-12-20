@@ -56,3 +56,6 @@ See [Grad-CAM documentation](explainability/README.md) and the [workflow diagram
 
 ## Next
 After data becomes available, run preprocessing, integrity checks, and class-balance review before training. Then evaluate on the held-out test split; do not use the test split to tune the model.
+
+
+Visuals: [system architecture](../docs/images/project-architecture.svg) · [Grad-CAM workflow](../docs/images/gradcam-workflow.svg)

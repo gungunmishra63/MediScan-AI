@@ -3,21 +3,30 @@
 This directory contains dataset documentation, preprocessing, training, evaluation, inference, and explainability code.
 
 ## Dataset selected: NIH ChestX-ray14
-Read [the dataset card](../docs/dataset-card.md) and [local storage instructions](data/README.md) before downloading anything. The dataset is multi-label: one image can have several findings. The 14 finding columns are independent binary labels; `No Finding` is represented by all-zero finding columns.
+Read [the dataset card](../docs/dataset-card.md) and [local storage instructions](data/README.md) before downloading anything. This is a multi-label task: one image can have several findings. The 14 finding columns are independent binary labels; `No Finding` is represented by all-zero finding columns.
 
-## Current preprocessing files
-- `preprocessing/prepare_splits.py`: converts the official metadata CSV to multi-hot labels and creates train/validation/test partitions grouped by patient ID.
+## Implemented
+- `preprocessing/prepare_splits.py`: converts official metadata into multi-hot labels and creates train/validation/test partitions grouped by patient ID.
 - `preprocessing/validate_splits.py`: checks required columns, binary labels, duplicate images, patient leakage, and optionally missing PNG files.
-- `requirements.txt`: dependencies for the preprocessing stage.
+- `data/nih_dataset.py`: PyTorch Dataset returning an image tensor, 14-value target tensor, and image filename.
+- `preprocessing/image_transforms.py`: consistent resize and ImageNet normalization; training-only small rotation, with no horizontal flip.
+- `tests/test_prepare_splits.py`: tests multi-label parsing, unknown-label rejection, and patient-level split isolation.
 
-Run commands and expected local folders are documented in [data/README.md](data/README.md). Dataset files and model artifacts stay out of Git.
+## Dependencies and commands
+Install preprocessing dependencies:
+```powershell
+python -m pip install -r ml/requirements.txt
+```
 
-## Planned modules
-- `preprocessing/`: image validation and transformations.
-- `training/`: baseline and transfer-learning scripts.
-- `evaluation/`: metrics, reports, and error analysis.
-- `inference/`: model loading and prediction interface.
-- `explainability/`: Grad-CAM implementation.
-- `artifacts/`: local model outputs (ignored by Git).
+Install PyTorch separately using the official selector for your CPU/GPU environment:
+https://pytorch.org/get-started/locally/
 
-Next: inspect class balance and image quality, then implement a reproducible PyTorch Dataset/DataLoader and baseline model.
+Then install the project training profile:
+```powershell
+python -m pip install -r ml/requirements-training.txt
+```
+
+Dataset download, folder layout, and preprocessing commands are documented in [data/README.md](data/README.md). Keep raw data and model artifacts out of Git.
+
+## Next
+After the dataset is available locally, run preprocessing and integrity checks, inspect class balance, then implement the baseline model and training loop.

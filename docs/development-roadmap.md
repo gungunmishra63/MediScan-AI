@@ -26,9 +26,12 @@
 - [ ] Track experiments and keep model artifacts out of Git.
 
 ## Phase 4 — Explainability
-- Implement Grad-CAM for the selected architecture.
-- Validate overlay alignment.
-- Explain that heatmaps are model-attribution visualizations, not proof of pathology.
+- [x] Implement class-specific Grad-CAM for the ResNet-18 final convolutional block.
+- [x] Add image overlay generation and a command-line tool that saves input, heatmap, and overlay PNGs.
+- [x] Add unit tests for heatmap normalization and overlay dimensions.
+- [x] Add architecture and Grad-CAM workflow SVG diagrams to the documentation.
+- [x] Document that heatmaps are model-attribution visualizations, not proof of pathology.
+- [ ] Run the tests and generate real sample overlays after the dataset and trained checkpoint are available.
 
 ## Phase 5 — Agent workflow
 - Define typed state and controlled tool boundaries.

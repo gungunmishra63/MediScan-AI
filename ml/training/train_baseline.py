@@ -13,6 +13,7 @@ from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_sco
 from torch.utils.data import DataLoader
 
 from ml.data.nih_dataset import LABELS, NIHChestXrayDataset
+from ml.evaluation.thresholds import select_f1_thresholds
 from ml.models.resnet_baseline import build_model
 from ml.preprocessing.image_transforms import build_image_transform
 
@@ -180,6 +181,18 @@ def main():
                 },
                 args.output_dir / "resnet18_best.pt",
             )
+
+    # Freeze per-label F1 thresholds from the selected checkpoint's validation predictions.
+    checkpoint_path = args.output_dir / "resnet18_best.pt"
+    checkpoint = torch.load(checkpoint_path, map_location=device)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    _, final_val_targets, final_val_probabilities = run_epoch(
+        model, val_loader, criterion, device
+    )
+    validation_thresholds = select_f1_thresholds(final_val_targets, final_val_probabilities)
+    checkpoint["validation_thresholds"] = validation_thresholds
+    checkpoint["threshold_selection"] = "per-label F1 maximization on validation split"
+    torch.save(checkpoint, checkpoint_path)
 
     with (args.output_dir / "training_history.json").open("w", encoding="utf-8") as handle:
         json.dump(

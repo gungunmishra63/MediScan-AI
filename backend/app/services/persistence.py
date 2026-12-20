@@ -31,3 +31,14 @@ def save_evidence(session: Session | None, analysis_id: str, evidence: list[dict
     if rows:
         session.add_all(rows)
         session.commit()
+
+
+def save_agent_result(session: Session | None, analysis_id: str, explanation: str | None, verification: dict | None) -> None:
+    if session is None:
+        return
+    row = session.get(Analysis, analysis_id)
+    if row is None:
+        return
+    row.agent_explanation = explanation
+    row.verification_json = verification
+    session.commit()

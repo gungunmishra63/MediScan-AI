@@ -1,6 +1,6 @@
 # Frontend — React + Vite
 
-A responsive research dashboard for selecting a chest X-ray and viewing the backend's structured model response. The interface never fabricates scores; it displays the backend's explicit error when the trained checkpoint is unavailable.
+A responsive research dashboard for selecting a chest X-ray and viewing the backend's structured model response and Grad-CAM attribution overlay when a trained checkpoint is available. The interface never fabricates scores; it displays the backend's explicit error when the trained checkpoint is unavailable.
 
 ## Run
 ```bash

@@ -68,6 +68,7 @@ Recommended: Python 3.11 and Node.js LTS.
     .\.venv\Scripts\Activate.ps1
     python -m pip install --upgrade pip
     pip install -r backend/requirements.txt
+    pip install -r ml/requirements.txt
     pip install -r ml/requirements-training.txt
     uvicorn app.main:app --app-dir backend --reload
 

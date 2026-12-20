@@ -33,6 +33,17 @@ After the Colab notebook has created patient-level `train.csv`, `validation.csv`
 3. The held-out test script applies those frozen thresholds once and writes `test_metrics.json`, `per_label_metrics.csv`, and `confusion_matrix.csv` under `ml/artifacts/evaluation/`.
 4. Load `test_metrics.json` into the frontend's Performance dashboard to inspect the real evaluation report.
 
+Example training command (after dataset download and split preparation):
+
+```bash
+python -m ml.training.train_baseline \
+  --splits-dir ml/data/splits \
+  --image-root /path/to/nih/images \
+  --output-dir ml/artifacts \
+  --epochs 5 \
+  --batch-size 16
+```
+
 Example test evaluation command:
 
 ```bash

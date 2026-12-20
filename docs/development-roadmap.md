@@ -40,7 +40,9 @@
 - [x] Add MySQL schema for analysis metadata, scores, and evidence.
 - [x] Connect optional LangGraph workflow to the analysis endpoint.
 - [ ] Run backend unit/integration tests and verify MySQL behavior.
-- [ ] Persist agent evidence and Grad-CAM artifact references.
+- [x] Return class-specific Grad-CAM overlay with analysis response (not stored with the image).
+- [x] Persist and retrieve traceable agent evidence URLs and snippets.
+- [ ] Persist agent explanations and verification metadata.
 
 ## Phase 7 — Frontend
 - [x] Add React/Vite upload dashboard and result view.

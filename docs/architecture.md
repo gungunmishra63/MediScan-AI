@@ -23,8 +23,8 @@ The initial research use case is multi-label chest X-ray image classification us
 5. Optional LangGraph workflow receives only structured label/score data, not image bytes, filename, or patient identifiers.
 6. Tavily may retrieve generic literature; Gemini may summarize only supplied model outputs and evidence.
 7. Verification records source URL and safety checks; original model findings remain separate and unchanged.
-8. If DATABASE_URL is configured, SQLAlchemy stores the image SHA-256, status, and findings; upload filenames and image bytes are not stored.
-9. API returns model scores, optional agent explanation, evidence links, and limitations.
+8. If DATABASE_URL is configured, SQLAlchemy stores the image SHA-256, status, findings, and retrieved evidence snippets/URLs; upload filenames and image bytes are not stored.
+9. API returns model scores, a class-specific Grad-CAM overlay (when available), optional agent explanation, evidence links, and limitations.
 
 ## API
 - GET /health

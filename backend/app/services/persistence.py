@@ -1,0 +1,18 @@
+"""Persistence helpers for completed analyses; stores hashes and scores, not image bytes."""
+import hashlib
+from uuid import uuid4
+from sqlalchemy.orm import Session
+from app.models import Analysis, AnalysisFinding
+
+def save_analysis(session: Session | None, image_bytes: bytes, filename: str | None, findings: list[dict]) -> str:
+    analysis_id = str(uuid4())
+    if session is None:
+        return analysis_id
+    row = Analysis(analysis_id=analysis_id, image_sha256=hashlib.sha256(image_bytes).hexdigest(), original_filename=(filename or "")[:255] or None, status="completed", model_name="resnet18-nih-chestxray14")
+    row.findings = [AnalysisFinding(label=item["label"], sigmoid_score=float(item["score"]), score_type=str(item.get("score_type", "uncalibrated_sigmoid_score"))) for item in findings]
+    session.add(row)
+    session.commit()
+    return analysis_id
+
+def get_analysis(session: Session, analysis_id: str):
+    return session.get(Analysis, analysis_id)

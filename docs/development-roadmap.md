@@ -12,6 +12,8 @@
 - [x] Add patient-level train/validation/test split script.
 - [x] Add split integrity and optional image existence validation.
 - [x] Document local dataset layout; keep raw data outside Git.
+- [x] Add PyTorch multi-label Dataset and consistent image transforms.
+- [x] Add unit tests for label parsing and patient split isolation.
 - [ ] Run preprocessing after the dataset is available locally.
 - [ ] Review class balance and image quality.
 

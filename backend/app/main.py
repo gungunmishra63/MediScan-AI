@@ -4,13 +4,14 @@ from datetime import datetime, timezone
 from io import BytesIO
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.schemas import HealthResponse, AnalysisResult
 from app.db import database_enabled, get_db, init_database
 from app.services.image_validation import read_validated_image
 from app.services.inference import LABELS, model_status, predict, generate_explanation_overlay
-from app.services.persistence import get_analysis, save_analysis
+from app.services.persistence import get_analysis, save_analysis, save_evidence
 
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version="0.3.0", description="Research-only chest X-ray image analysis prototype.")
@@ -64,6 +65,7 @@ async def create_analysis(file: UploadFile = File(...), db: Session | None = Dep
         evidence = agent_result.get("evidence", [])
         agent_warnings.extend(agent_result.get("warnings", []))
         verification = agent_result.get("verification")
+        save_evidence(db, analysis_id, evidence)
     except ImportError:
         agent_warnings.append("Agent workflow is not installed. Install agents/requirements.txt to enable it.")
     except Exception as exc:
@@ -79,4 +81,7 @@ def read_analysis(analysis_id: str, db: Session | None = Depends(get_db)):
     if row is None:
         raise HTTPException(status_code=404, detail="Analysis not found.")
     findings = [{"label": item.label, "score": item.sigmoid_score, "score_type": item.score_type} for item in row.findings]
-    return AnalysisResult(analysis_id=row.analysis_id, status=row.status, filename="uploaded-image", created_at=row.created_at, findings=findings, gradcam_available=False, agent_warnings=["Grad-CAM overlays and agent explanations are returned only with the original upload response and are not persisted." ])
+    from app.models import EvidenceSource
+    sources = db.scalars(select(EvidenceSource).where(EvidenceSource.analysis_id == analysis_id)).all()
+    evidence = [{"title": item.title, "url": item.url, "content": item.source_snippet or ""} for item in sources]
+    return AnalysisResult(analysis_id=row.analysis_id, status=row.status, filename="uploaded-image", created_at=row.created_at, findings=findings, evidence=evidence, gradcam_available=False, agent_warnings=["Grad-CAM overlays and generated agent explanations are returned only with the original upload response and are not persisted." ])

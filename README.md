@@ -1,141 +1,300 @@
-# MediScan AI
+<div align="center">
 
-An educational, end-to-end medical imaging analysis platform combining deep learning, explainability, AI-assisted literature research, and a web application.
+# 🩻 MediScan AI
 
-> **Important:** This is an educational research prototype, not a medical device. It must not be used to diagnose, treat, triage, or rule out disease. Model outputs can be wrong and require review by qualified healthcare professionals.
+### An educational chest X-ray research platform combining deep learning, explainability, and AI-assisted literature exploration.
 
-## Current implementation
-- NIH ChestX-ray14 patient-level preprocessing and ResNet-18 multi-label training pipeline, including train-only class-imbalance weights.
-- Validation-only per-label F1 threshold selection, held-out test evaluation, and per-disease confusion-matrix/error-count exports.
-- React model-performance dashboard for aggregate metrics, disease-wise comparison, thresholds, and TP/FP/TN/FN counts.
-- Class-specific Grad-CAM implementation and image overlay utility.
-- FastAPI backend with upload validation, lazy trained-model inference, class-specific Grad-CAM response, optional SQLAlchemy persistence, and analysis history endpoint.
-- LangGraph workflow with structured model-output summarization, optional Tavily literature retrieval, optional Gemini explanation, and a verification node.
-- React + Vite upload dashboard with result, evidence, and warning panels.
-- MySQL schema and persistence for analysis metadata, model scores, traceable evidence URLs/snippets, and agent explanation/verification metadata.
+[![Backend & Frontend CI](https://github.com/gungunmishra63/MediScan-AI/actions/workflows/app-ci.yml/badge.svg)](https://github.com/gungunmishra63/MediScan-AI/actions/workflows/app-ci.yml)
+[![ML Tests](https://github.com/gungunmishra63/MediScan-AI/actions/workflows/ml-tests.yml/badge.svg)](https://github.com/gungunmishra63/MediScan-AI/actions/workflows/ml-tests.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-ResNet--18-EE4C2C?logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black)
+![License](https://img.shields.io/badge/Project-Educational%20Research-blue)
 
-**Important execution status:** Code scaffolding is committed, but it has not been run end-to-end in this environment. The real NIH dataset has not yet been downloaded and the model has not been trained. Backend tests, frontend production build, and ML/Grad-CAM tests passed in GitHub Actions; live-data inference and provider/database integration still need runtime validation. The API intentionally returns MODEL_UNAVAILABLE instead of fake scores until a trained checkpoint exists.
+**[Explore the repository](https://github.com/gungunmishra63/MediScan-AI) · [Open the Colab pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [Report an issue](https://github.com/gungunmishra63/MediScan-AI/issues)**
 
-## Run the real dataset pipeline
+</div>
 
-A Google Colab notebook is included to download the real NIH ChestX-ray14 dataset (through its Kaggle mirror), prepare patient-level splits, train the ResNet-18 baseline on a GPU, and generate Grad-CAM images from a real X-ray:
+---
 
-[Open the Colab notebook](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [View notebook in GitHub](notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb)
+> [!CAUTION]
+> **Research and education only — not a medical device.** MediScan AI is not intended to diagnose, treat, triage, or rule out any condition. Its outputs are experimental, may be wrong, and must not guide clinical decisions. It is not a substitute for assessment by a qualified healthcare professional.
 
-The dataset is not stored in GitHub. The notebook requires a Kaggle account/API token saved in Colab Secrets and enough Google Drive storage. See [NIH dataset source](https://nihcc.app.box.com/v/ChestXray-NIHCC).
+## ✨ What is MediScan AI?
 
-## Model training and evaluation
+MediScan AI is an end-to-end research prototype for exploring multi-label chest X-ray classification. It brings together a PyTorch image model, class-specific Grad-CAM visualizations, a FastAPI service, a React dashboard, optional MySQL persistence, and optional AI-assisted literature workflows.
 
-After the Colab notebook has created patient-level `train.csv`, `validation.csv`, and `test.csv` splits and trained a checkpoint, the following scripts are available from the repository root:
+The project is designed to make the machine-learning workflow inspectable: from patient-level dataset splitting and model training to held-out evaluation, error analysis, and responsible presentation of model outputs.
 
-1. Training uses only the training split to calculate positive-class weights and validation loss to select the best checkpoint.
-2. After checkpoint selection, per-label F1 thresholds are selected using validation predictions and saved inside the checkpoint. Labels without both classes in validation fall back to 0.5.
-3. The held-out test script applies those frozen thresholds once and writes `test_metrics.json`, `per_label_metrics.csv`, and `confusion_matrix.csv` under `ml/artifacts/evaluation/`.
-4. Load `test_metrics.json` into the frontend's Performance dashboard to inspect the real evaluation report.
+## 🧩 Key capabilities
 
-Example training command (after dataset download and split preparation):
+| Area | What is implemented |
+|---|---|
+| Dataset workflow | NIH ChestX-ray14 metadata handling, image indexing, patient-level train/validation/test splits, and split validation |
+| Deep learning | ResNet-18 multi-label classifier with 14 output labels and BCE-with-logits training |
+| Imbalance handling | Positive-class weights calculated from the training split |
+| Threshold selection | Per-label F1 thresholds selected on validation predictions and frozen for test evaluation |
+| Evaluation | Per-label and aggregate metrics, including ROC-AUC, average precision, precision, recall, F1, specificity, and accuracy |
+| Error analysis | True/false positive and true/false negative counts, plus confusion-matrix CSV export |
+| Explainability | Class-specific Grad-CAM heatmaps and image overlays |
+| API | FastAPI image validation, lazy model loading, inference, and optional persistence |
+| AI-assisted research | LangGraph workflow with optional literature retrieval and evidence explanation |
+| Dashboard | React + Vite upload interface and evaluation-report viewer |
+| Storage | Optional MySQL persistence for analysis metadata and evidence records |
+
+## 🏗️ System architecture
+
+![MediScan AI architecture](docs/images/project-architecture.svg)
+
+### Analysis flow
+
+1. A user selects a chest X-ray in the React interface.
+2. FastAPI validates the image and checks that a trained checkpoint is available.
+3. The ResNet-18 model produces 14 uncalibrated sigmoid scores.
+4. Grad-CAM can generate a class-specific attribution overlay.
+5. Optional LangGraph steps summarize the structured model output and retrieve/explain supporting literature.
+6. Optional MySQL persistence stores analysis metadata, scores, and evidence metadata — not the original uploaded image.
+7. The dashboard presents the result with research-use warnings.
+
+**Important separation of responsibilities:** the trained image model is the only source of image predictions. LLM-based agents may explain structured outputs or summarize retrieved literature; they must not invent findings or change model scores. X-ray bytes, upload filenames, and patient identifiers are not sent to the agents.
+
+## 🧠 Machine-learning approach
+
+- **Dataset:** NIH ChestX-ray14, a public research dataset containing frontal chest X-ray images and 14 finding labels.
+- **Architecture:** ResNet-18 with a 14-output classification head.
+- **Task:** Multi-label classification; an image may have more than one finding label.
+- **Loss:** Binary cross-entropy with logits.
+- **Imbalance handling:** positive-class weights are calculated using the training split only.
+- **Data splitting:** patient-level splits are used to reduce patient leakage across train, validation, and test sets.
+- **Thresholds:** per-label F1 thresholds are selected using validation data only. They are frozen before test evaluation; labels without both classes in validation use the documented 0.5 fallback.
+- **Explainability:** Grad-CAM is generated for a selected model output.
+
+### Evaluation outputs
+
+The held-out test evaluation script writes:
+
+- `test_metrics.json` — aggregate and per-label evaluation report.
+- `per_label_metrics.csv` — disease-wise metrics and selected thresholds.
+- `confusion_matrix.csv` — TP, FP, TN, and FN counts for each finding.
+
+The frontend's **Performance dashboard** can load the generated `test_metrics.json` file to display aggregate metrics, per-label comparisons, thresholds, and error counts.
+
+> Scores are uncalibrated sigmoid outputs, not clinical probabilities. Validation-selected thresholds are research operating points, not clinical cutoffs. Grad-CAM is an attribution visualization, not proof that a finding is present.
+
+## 📊 Current project status
+
+| Component | Status |
+|---|---|
+| Repository structure, documentation, and architecture diagrams | Implemented |
+| Dataset preprocessing and patient-level split validation | Implemented |
+| ResNet-18 model and training pipeline | Implemented |
+| Validation threshold selection and held-out evaluation code | Implemented |
+| Grad-CAM implementation and tests | Implemented |
+| FastAPI backend and API tests | Implemented |
+| React upload and evaluation dashboards | Implemented |
+| Optional LangGraph, Gemini, and Tavily integrations | Implemented as optional workflows |
+| MySQL schema and optional persistence | Implemented |
+| GitHub Actions backend/frontend and ML test workflows | Passing |
+| NIH dataset download and verification | **Not yet run** |
+| Real model training and trained checkpoint | **Not yet completed** |
+| Real held-out test report and end-to-end live inference | **Pending real data/GPU execution** |
+
+The repository contains the pipeline and application code, not a trained model or NIH image files. The API intentionally reports `MODEL_UNAVAILABLE` when no trained checkpoint exists rather than returning fabricated predictions.
+
+## 🚀 Run the real ML pipeline
+
+A Google Colab notebook is provided for the data and GPU-dependent steps.
+
+**[Open MediScan AI — Real NIH ChestX-ray14 Colab Pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb)**
+
+The notebook is intended to:
+1. Access the NIH ChestX-ray14 dataset through its Kaggle mirror.
+2. Prepare patient-level train, validation, and test splits.
+3. Train the ResNet-18 baseline on a GPU.
+4. Evaluate the held-out test split.
+5. Generate Grad-CAM visualizations and save artifacts.
+
+**You will need:** a Kaggle account and API token configured in Colab Secrets, sufficient Google Drive storage, and a suitable Colab GPU runtime. The dataset is not included in this repository.
+
+Dataset information: [NIH ChestX-ray14](https://nihcc.app.box.com/v/ChestXray-NIHCC).
+
+## 💻 Local development
+
+### Prerequisites
+
+- Python 3.11 recommended
+- Node.js LTS and npm
+- Git
+- MySQL 8+ only if you want database persistence
+- A trained checkpoint only if you want real model inference
+
+### 1. Clone the repository
 
 ```bash
-python -m ml.training.train_baseline \
-  --splits-dir ml/data/splits \
-  --image-root /path/to/nih/images \
-  --output-dir ml/artifacts \
-  --epochs 5 \
-  --batch-size 16
+git clone https://github.com/gungunmishra63/MediScan-AI.git
+cd MediScan-AI
 ```
 
-Example test evaluation command:
+### 2. Set up the backend
+
+**Windows PowerShell**
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r backend/requirements.txt
+pip install -r ml/requirements.txt
+pip install -r ml/requirements-training.txt
+```
+
+**macOS / Linux**
 
 ```bash
-python -m ml.evaluation.evaluate_test_set \
-  --splits-dir ml/data/splits \
-  --image-root /path/to/nih/images \
-  --checkpoint ml/artifacts/resnet18_best.pt \
-  --output-dir ml/artifacts/evaluation
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r backend/requirements.txt
+pip install -r ml/requirements.txt
+pip install -r ml/requirements-training.txt
 ```
 
-Thresholds are research operating points, not clinical cutoffs. ROC-AUC and average precision are threshold-independent ranking metrics. The test set must never be used to tune thresholds or select a model. See [evaluation documentation](ml/evaluation/README.md).
+Create your local environment file from the example:
 
-## Project diagrams
-**System architecture**
+```bash
+cp .env.example .env
+```
 
-![MediScan AI system architecture](docs/images/project-architecture.svg)
+On Windows PowerShell, use:
 
-**Grad-CAM workflow**
+```powershell
+Copy-Item .env.example .env
+```
 
-![Grad-CAM workflow](docs/images/gradcam-workflow.svg)
+Keep real credentials in `.env` only. Never commit API keys or secrets.
 
-## Architecture
-    React / Vite frontend
-            |
-            v
-    FastAPI backend -------- MySQL (optional metadata/history)
-            |
-            +---- PyTorch ResNet-18 ---- 14 model scores
-            |                         + Grad-CAM (trained checkpoint required)
-            |
-            +---- LangGraph workflow
-                      + Output summarizer
-                      + Tavily literature retrieval (optional key)
-                      + Gemini explanation (optional key)
-                      + Verification node
+Start the API from the repository root:
 
-The trained model is the source of image predictions. LLMs can explain documented model outputs and summarize retrieved literature; they must never invent diagnoses or modify model scores.
+```bash
+uvicorn app.main:app --app-dir backend --reload
+```
 
-## Repository layout
-    MediScan-AI/
-    ├── agents/                 # LangGraph state, nodes, and graph
-    ├── backend/                # FastAPI app, inference adapter, persistence, tests
-    ├── database/               # MySQL schema and notes
-    ├── docs/                   # Architecture and development decisions
-    ├── frontend/               # React + Vite dashboard
-    ├── ml/                     # Data preparation, training, explainability
-    ├── notebooks/              # Real NIH dataset Colab pipeline
-    └── .env.example
+- API health: [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+- Interactive API docs: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-## Local development (from repository root)
+Without a trained checkpoint configured through `MODEL_PATH`, the analysis endpoint returns `MODEL_UNAVAILABLE`. This is expected until the real training pipeline has produced a checkpoint.
 
-Recommended: Python 3.11 and Node.js LTS.
+### 3. Start the frontend
 
-### Backend
-    py -3.11 -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    python -m pip install --upgrade pip
-    pip install -r backend/requirements.txt
-    pip install -r ml/requirements.txt
-    pip install -r ml/requirements-training.txt
-    uvicorn app.main:app --app-dir backend --reload
+Open a second terminal:
 
-Open http://127.0.0.1:8000/docs. Until MODEL_PATH points to the trained checkpoint, upload requests return HTTP 503 with MODEL_UNAVAILABLE.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-### Optional database
-Run database/schema/001_initial.sql against MySQL 8+, then set DATABASE_URL in a local .env. The API creates missing ORM tables at startup when DATABASE_URL is set. Without it, inference can run but analysis history is disabled.
+Vite serves the frontend locally. The default API base URL is `http://127.0.0.1:8000`; set `VITE_API_BASE_URL` if your backend runs elsewhere.
 
-### Optional AI agents
-    pip install -r agents/requirements.txt
+### 4. Optional MySQL persistence
 
-Set GOOGLE_API_KEY and TAVILY_API_KEY in a local .env to enable Gemini explanation and Tavily literature retrieval. If keys are absent, the workflow reports that those steps were skipped. Never commit .env or API keys.
+1. Create a MySQL database and user.
+2. Apply `database/schema/001_initial.sql`.
+3. Set `DATABASE_URL` in your local `.env`.
+4. Restart the backend.
 
-### Frontend
-In a second terminal:
-    cd frontend
-    npm install
-    npm run dev
+Database persistence is optional. Without it, the application can be developed without saved analysis history. Do not apply migration scripts blindly on top of a schema that already contains the same columns.
 
-The Vite app uses http://127.0.0.1:8000 by default. Set VITE_API_BASE_URL if the backend is hosted elsewhere.
+### 5. Optional AI-assisted research integrations
 
-## Important API routes
-- GET /health — model and database readiness.
-- POST /api/v1/analyses — validate image, run model, optionally run agents, and optionally persist.
-- GET /api/v1/analyses/{analysis_id} — retrieve persisted analysis (requires configured database).
-- GET /docs — interactive OpenAPI documentation.
+Install the optional agent dependencies:
 
-## Responsible-use principles
-- Use datasets only under their applicable terms and attribution requirements.
-- Document provenance, labels, preprocessing, and known limitations.
+```bash
+pip install -r agents/requirements.txt
+```
+
+Configure `GOOGLE_API_KEY` and/or `TAVILY_API_KEY` in your local `.env` to enable the corresponding optional provider steps. The application should continue to report skipped or unavailable provider steps rather than fabricate evidence when credentials are absent.
+
+## 🧪 Tests and quality checks
+
+Run backend tests:
+
+```bash
+PYTHONPATH=backend pytest -q backend/tests
+```
+
+Run ML, preprocessing, evaluation, and Grad-CAM tests:
+
+```bash
+python -m pytest ml/tests -q
+```
+
+Build the frontend:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+GitHub Actions runs backend tests, the frontend production build, and ML/Grad-CAM tests on pushes and pull requests to `main`.
+
+## 🗂️ Repository structure
+
+```text
+MediScan-AI/
+├── .github/workflows/     # Automated CI workflows
+├── agents/                # LangGraph state, nodes, and workflow
+├── backend/               # FastAPI application, services, and tests
+├── database/schema/       # MySQL schema scripts
+├── docs/                  # Dataset, architecture, and project docs
+├── frontend/              # React + Vite application and dashboard
+├── ml/
+│   ├── data/               # NIH dataset interface and data notes
+│   ├── evaluation/         # Test metrics and threshold selection
+│   ├── explainability/     # Grad-CAM implementation and utilities
+│   ├── models/             # ResNet-18 model
+│   ├── preprocessing/      # Image transforms and patient splits
+│   ├── tests/              # ML and evaluation tests
+│   └── training/           # Model training pipeline
+└── notebooks/              # Google Colab real-data pipeline
+```
+
+## 🔐 Privacy, safety, and responsible use
+
+- Do not commit datasets, trained weights, local environment files, or API credentials.
+- Respect the NIH dataset's terms, provenance, and attribution requirements.
 - Use patient-level splits to reduce data leakage.
-- Report class-wise metrics and error analysis, not accuracy alone.
-- Do not expose patient-identifying information in logs or agent prompts.
-- Model scores are uncalibrated and are not clinical probabilities.
-- Grad-CAM is an attribution visualization, not proof of pathology.
-- A benchmark result does not establish clinical safety.
+- Avoid sending image bytes, upload filenames, or patient identifiers to external AI providers.
+- Treat model scores as uncalibrated research outputs, not clinical probabilities.
+- Treat Grad-CAM as a model-attribution aid, not a clinical explanation.
+- Do not use the project for diagnosis, treatment, triage, or clinical decision-making.
+- Any real-world medical use would require extensive independent validation, governance, and qualified clinical oversight.
+
+## 🗺️ Roadmap
+
+- [ ] Download and verify the real NIH ChestX-ray14 dataset in Colab.
+- [ ] Train the baseline model and retain reproducible training artifacts.
+- [ ] Evaluate once on the held-out test split and review per-label errors.
+- [ ] Validate checkpoint loading and end-to-end API inference.
+- [ ] Test optional database and AI-provider integrations with safe sample data.
+- [ ] Document real results only after the corresponding experiments have run.
+
+## 🙌 Acknowledgements
+
+- [NIH Clinical Center — ChestX-ray14 dataset](https://nihcc.app.box.com/v/ChestXray-NIHCC)
+- [PyTorch](https://pytorch.org/) and [Torchvision](https://pytorch.org/vision/stable/index.html)
+- [FastAPI](https://fastapi.tiangolo.com/)
+- [React](https://react.dev/) and [Vite](https://vite.dev/)
+- [LangGraph](https://www.langchain.com/langgraph)
+
+---
+
+<div align="center">
+
+**Built as an educational AI/ML and full-stack research project by [Gungun Mishra](https://github.com/gungunmishra63).**
+
+If you find the project useful, consider giving the repository a ⭐.
+
+</div>

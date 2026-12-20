@@ -1,11 +1,13 @@
-# Frontend
+# Frontend — React + Vite
 
-Planned stack: React, Vite, and TypeScript.
+A responsive research dashboard for selecting a chest X-ray and viewing the backend's structured model response. The interface never fabricates scores; it displays the backend's explicit error when the trained checkpoint is unavailable.
 
-Initial screens:
-- Image upload with supported file types and size guidance.
-- Analysis result with class scores and research-only disclaimer.
-- Optional Grad-CAM visualization.
-- Analysis history after backend contracts are ready.
+## Run
+```bash
+npm install
+npm run dev
+```
 
-Frontend dependencies and implementation will be added in the frontend phase.
+Set `VITE_API_BASE_URL` to the FastAPI origin (default `http://127.0.0.1:8000`). The frontend accepts JPEG/PNG up to 10 MB and posts the file to `POST /api/v1/analyses`.
+
+Build check: `npm run build`.

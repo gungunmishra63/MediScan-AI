@@ -1,0 +1,5 @@
+# Install a PyTorch build matching your CPU/GPU runtime separately.
+torch
+torchvision
+numpy
+pillow

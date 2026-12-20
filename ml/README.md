@@ -26,7 +26,7 @@ Then install the project training profile:
 python -m pip install -r ml/requirements-training.txt
 ```
 
-Dataset download, folder layout, and preprocessing commands are documented in [data/README.md](data/README.md). Keep raw data and model artifacts out of Git.
+Dataset download, folder layout, and preprocessing commands are documented in [data/README.md](data/README.md). A ready-to-run [Google Colab notebook](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) is available for downloading the real dataset, training on a GPU, and generating real Grad-CAM images. Keep raw data and model artifacts out of Git.
 
 ## Baseline model added
 - `models/resnet_baseline.py`: ResNet-18 with 14 independent output logits.

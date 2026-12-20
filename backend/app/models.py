@@ -23,3 +23,12 @@ class AnalysisFinding(Base):
     sigmoid_score: Mapped[float] = mapped_column(Float, nullable=False)
     score_type: Mapped[str] = mapped_column(String(50), nullable=False, default="uncalibrated_sigmoid_score")
     analysis: Mapped[Analysis] = relationship(back_populates="findings")
+
+
+class EvidenceSource(Base):
+    __tablename__ = "evidence_sources"
+    source_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    analysis_id: Mapped[str] = mapped_column(ForeignKey("analyses.analysis_id", ondelete="CASCADE"), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(500), nullable=False)
+    url: Mapped[str] = mapped_column(String(2048), nullable=False)
+    source_snippet: Mapped[str | None] = mapped_column(String(4000), nullable=True)

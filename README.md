@@ -12,6 +12,14 @@ An educational, end-to-end medical imaging analysis platform combining deep lear
 - Expose inference through FastAPI.
 - Build a React frontend and MySQL-backed analysis history.
 
+## Run the real dataset pipeline
+
+A Google Colab notebook is included to download the real NIH ChestX-ray14 dataset (through its Kaggle mirror), prepare patient-level splits, train the ResNet-18 baseline on a GPU, and generate Grad-CAM images from a real X-ray:
+
+[Open the Colab notebook](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [View notebook in GitHub](notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb)
+
+The dataset is not stored in GitHub. The notebook requires a Kaggle account/API token saved in Colab Secrets and enough Google Drive storage. See [NIH dataset source](https://nihcc.app.box.com/v/ChestXray-NIHCC).
+
 ## Project diagrams
 
 **System architecture**

@@ -12,6 +12,16 @@ An educational, end-to-end medical imaging analysis platform combining deep lear
 - Expose inference through FastAPI.
 - Build a React frontend and MySQL-backed analysis history.
 
+## Project diagrams
+
+**System architecture**
+
+![MediScan AI system architecture](docs/images/project-architecture.svg)
+
+**Grad-CAM image explanation flow**
+
+![Grad-CAM workflow](docs/images/gradcam-workflow.svg)
+
 ## Planned architecture
 ```text
 React / Vite frontend

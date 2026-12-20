@@ -35,4 +35,4 @@ def test_analysis_returns_real_gradcam_payload_when_available(monkeypatch):
     assert payload["gradcam_available"] is True
     assert payload["gradcam_label"] == api.LABELS[-1]
     decoded = base64.b64decode(payload["gradcam_overlay_base64"])
-    assert decoded.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    assert decoded.startswith(b"\x89PNG\r\n\x1a\n")

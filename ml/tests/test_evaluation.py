@@ -72,7 +72,7 @@ def test_validation_threshold_selection_finds_separating_cutoff():
     probabilities[:, 0] = [0.9, 0.8, 0.2, 0.1]
     thresholds = select_f1_thresholds(targets, probabilities)
     assert len(thresholds) == len(LABELS)
-    assert 0.2 < thresholds[0] <= 0.8
+    assert thresholds[0] == pytest.approx(0.8)
     assert thresholds[1:] == [0.5] * (len(LABELS) - 1)
 
 

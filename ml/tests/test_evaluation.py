@@ -87,3 +87,18 @@ def test_per_label_metrics_apply_distinct_thresholds():
     rows = calculate_per_label_metrics(targets, probabilities, thresholds)
     assert rows[0]["threshold"] == pytest.approx(0.85)
     assert rows[0]["recall_sensitivity"] == pytest.approx(0.5)
+
+
+def test_validation_threshold_selection_rejects_invalid_inputs():
+    with pytest.raises(ValueError):
+        select_f1_thresholds(np.zeros((2, 14)), np.zeros((3, 14)))
+    with pytest.raises(ValueError):
+        select_f1_thresholds(np.full((2, 14), 2), np.zeros((2, 14)))
+    with pytest.raises(ValueError):
+        select_f1_thresholds(np.zeros((2, 14)), np.full((2, 14), np.nan))
+
+
+def test_metric_calculation_rejects_wrong_threshold_count():
+    targets, probabilities = _arrays()
+    with pytest.raises(ValueError):
+        calculate_per_label_metrics(targets, probabilities, [0.5, 0.5])

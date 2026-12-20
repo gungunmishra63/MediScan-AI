@@ -39,7 +39,8 @@
 - [x] Add optional SQLAlchemy persistence and analysis history endpoint.
 - [x] Add MySQL schema for analysis metadata, scores, and evidence.
 - [x] Connect optional LangGraph workflow to the analysis endpoint.
-- [ ] Run backend unit/integration tests and verify MySQL behavior.
+- [x] Add SQLite persistence round-trip tests for analysis findings and evidence sources.
+- [ ] Run backend unit/integration tests against a configured MySQL instance.
 - [x] Return class-specific Grad-CAM overlay with analysis response (not stored with the image).
 - [x] Persist and retrieve traceable agent evidence URLs and snippets.
 - [ ] Persist agent explanations and verification metadata.
@@ -48,7 +49,8 @@
 - [x] Add React/Vite upload dashboard and result view.
 - [x] Display model scores, agent explanation, evidence links, and warnings.
 - [ ] Run production build and test API integration in a browser.
-- [ ] Add persisted analysis history and Grad-CAM display.
+- [x] Display class-specific Grad-CAM attribution overlay in the dashboard.
+- [ ] Add a dedicated persisted analysis history screen.
 
 ## Phase 8 — Quality and delivery
 - [ ] Run full test suite, dependency/security checks, and end-to-end validation.

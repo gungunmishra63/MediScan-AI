@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS analyses (
     status ENUM('accepted', 'processing', 'completed', 'failed') NOT NULL DEFAULT 'accepted',
     model_name VARCHAR(100) NULL,
     model_version VARCHAR(100) NULL,
+    agent_explanation TEXT NULL,
+    verification_json JSON NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP NULL,
     disclaimer_version VARCHAR(30) NOT NULL DEFAULT 'research-only-v1',

@@ -1,0 +1,4 @@
+# Install the PyTorch build appropriate for your machine/runtime.
+# For GPU training, use the official selector at https://pytorch.org/get-started/locally/
+torch
+torchvision

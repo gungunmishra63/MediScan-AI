@@ -40,3 +40,10 @@ Schemas, limits, and error responses will be defined with implementation.
 
 ## Evaluation
 Use patient-level splits where feasible. Report class-wise precision/recall/F1, confusion matrix, ROC-AUC where appropriate, threshold behavior, error analysis, and dataset-shift limitations.
+
+
+## Visual architecture
+![MediScan AI system architecture](images/project-architecture.svg)
+
+## Grad-CAM flow
+![Grad-CAM workflow](images/gradcam-workflow.svg)

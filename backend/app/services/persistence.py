@@ -8,7 +8,7 @@ def save_analysis(session: Session | None, image_bytes: bytes, filename: str | N
     analysis_id = str(uuid4())
     if session is None:
         return analysis_id
-    row = Analysis(analysis_id=analysis_id, image_sha256=hashlib.sha256(image_bytes).hexdigest(), original_filename=(filename or "")[:255] or None, status="completed", model_name="resnet18-nih-chestxray14")
+    row = Analysis(analysis_id=analysis_id, image_sha256=hashlib.sha256(image_bytes).hexdigest(), original_filename=None, status="completed", model_name="resnet18-nih-chestxray14")
     row.findings = [AnalysisFinding(label=item["label"], sigmoid_score=float(item["score"]), score_type=str(item.get("score_type", "uncalibrated_sigmoid_score"))) for item in findings]
     session.add(row)
     session.commit()

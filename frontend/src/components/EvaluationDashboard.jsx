@@ -119,19 +119,20 @@ export default function EvaluationDashboard() {
       </div>
 
       <div className="eval-table-wrap">
-        <strong>Disease-wise metric details</strong>
+        <strong>Disease-wise metric details and error counts</strong>
         <div className="eval-table-scroll">
           <table className="eval-table">
-            <thead><tr><th>Finding</th><th>Threshold*</th><th>Positive support</th><th>Negative support</th><th>Precision</th><th>Recall</th><th>F1</th><th>Specificity</th><th>ROC-AUC</th><th>Avg. precision</th></tr></thead>
+            <thead><tr><th>Finding</th><th>Threshold*</th><th>Positive support</th><th>Negative support</th><th>TP</th><th>FP</th><th>TN</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Specificity</th><th>ROC-AUC</th><th>Avg. precision</th></tr></thead>
             <tbody>{report.per_label.map(row => <tr key={row.label}>
               <td>{row.label}</td><td>{formatMetric(row.threshold)}</td><td>{row.support_positive ?? '—'}</td><td>{row.support_negative ?? '—'}</td>
+              <td>{row.true_positive ?? '—'}</td><td>{row.false_positive ?? '—'}</td><td>{row.true_negative ?? '—'}</td><td>{row.false_negative ?? '—'}</td>
               <td>{formatMetric(row.precision)}</td><td>{formatMetric(row.recall_sensitivity)}</td><td>{formatMetric(row.f1)}</td>
               <td>{formatMetric(row.specificity)}</td><td>{formatMetric(row.roc_auc)}</td><td>{formatMetric(row.average_precision)}</td>
             </tr>)}</tbody>
           </table>
         </div>
       </div>
-      <p className="eval-disclaimer">{summary.warning || 'Research evaluation only. These scores are not calibrated clinical probabilities.'} *Thresholds are selected per label using the validation split to maximize F1; they are research operating points, not clinical cutoffs.</p>
+      <p className="eval-disclaimer">{summary.warning || 'Research evaluation only. These scores are not calibrated clinical probabilities.'} *Thresholds are selected per label using the validation split to maximize F1; they are research operating points, not clinical cutoffs. TP = correctly predicted positive, FP = false alarm, TN = correctly predicted negative, FN = missed positive.</p>
     </>}
   </section>
 }

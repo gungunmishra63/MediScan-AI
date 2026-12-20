@@ -10,7 +10,7 @@ An educational, end-to-end medical imaging analysis platform combining deep lear
 - FastAPI backend with upload validation, lazy trained-model inference, class-specific Grad-CAM response, optional SQLAlchemy persistence, and analysis history endpoint.
 - LangGraph workflow with structured model-output summarization, optional Tavily literature retrieval, optional Gemini explanation, and a verification node.
 - React + Vite upload dashboard with result, evidence, and warning panels.
-- MySQL schema and persistence for minimal analysis metadata, model scores, and traceable evidence URLs/snippets.
+- MySQL schema and persistence for analysis metadata, model scores, traceable evidence URLs/snippets, and agent explanation/verification metadata.
 
 **Important execution status:** Code scaffolding is committed, but it has not been run end-to-end in this environment. The real NIH dataset has not yet been downloaded and the model has not been trained. Backend tests, frontend production build, and ML/Grad-CAM tests passed in GitHub Actions; live-data inference and provider/database integration still need runtime validation. The API intentionally returns MODEL_UNAVAILABLE instead of fake scores until a trained checkpoint exists.
 

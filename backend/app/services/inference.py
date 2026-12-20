@@ -57,7 +57,7 @@ def predict(image: Image.Image) -> list[dict[str, float | str]]:
     tensor = _transform(image).unsqueeze(0).to(_device)
     with _torch.inference_mode():
         logits = _model(tensor)[0]
-        scores = torch.sigmoid(logits).detach().cpu().tolist()
+        scores = _torch.sigmoid(logits).detach().cpu().tolist()
     return [{"label": label, "score": float(score), "score_type": "uncalibrated_sigmoid_score"} for label, score in zip(LABELS, scores)]
 
 def generate_explanation_overlay(image: Image.Image, target_class: int, alpha: float = 0.4) -> tuple[Image.Image, float]:

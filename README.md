@@ -61,7 +61,7 @@ Copy `.env.example` to `.env` and fill in local values. Never commit API keys, d
 ## Project phases
 1. Repository setup and environment.
 2. Dataset selection, licensing review, and preprocessing (NIH ChestX-ray14 selected; patient-level split scripts added).
-3. PyTorch baseline, training, and evaluation.
+3. PyTorch ResNet-18 baseline and training pipeline added; runtime training/evaluation pending dataset availability.
 4. Grad-CAM explainability.
 5. LangGraph research and verification workflow.
 6. FastAPI services and API tests.

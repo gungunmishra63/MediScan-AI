@@ -7,12 +7,12 @@ An educational, end-to-end medical imaging analysis platform combining deep lear
 ## Current implementation
 - NIH ChestX-ray14 patient-level preprocessing and ResNet-18 multi-label training pipeline.
 - Class-specific Grad-CAM implementation and image overlay utility.
-- FastAPI backend with upload validation, lazy trained-model inference, optional SQLAlchemy persistence, and analysis history endpoint.
+- FastAPI backend with upload validation, lazy trained-model inference, class-specific Grad-CAM response, optional SQLAlchemy persistence, and analysis history endpoint.
 - LangGraph workflow with structured model-output summarization, optional Tavily literature retrieval, optional Gemini explanation, and a verification node.
 - React + Vite upload dashboard with result, evidence, and warning panels.
-- MySQL schema for minimal analysis metadata, model scores, and evidence URLs.
+- MySQL schema and persistence for minimal analysis metadata, model scores, and traceable evidence URLs/snippets.
 
-**Important execution status:** Code scaffolding is committed, but it has not been run end-to-end in this environment. The real NIH dataset has not yet been downloaded, the model has not been trained, and the backend/frontend/database/agent tests still need to be executed. The API intentionally returns MODEL_UNAVAILABLE instead of fake scores until a trained checkpoint exists.
+**Important execution status:** Code scaffolding is committed, but it has not been run end-to-end in this environment. The real NIH dataset has not yet been downloaded and the model has not been trained. Backend tests, frontend production build, and ML/Grad-CAM tests passed in GitHub Actions; live-data inference and provider/database integration still need runtime validation. The API intentionally returns MODEL_UNAVAILABLE instead of fake scores until a trained checkpoint exists.
 
 ## Run the real dataset pipeline
 

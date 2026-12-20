@@ -2,6 +2,9 @@
 
 Grad-CAM creates a coarse heatmap of image regions that influence one selected model output. For the ResNet-18 baseline, the default target layer is the final convolutional block, `model.layer4[-1]`.
 
+## Generated image outputs
+The CLI saves three files for the selected finding: the original input image, a colorized heatmap, and the heatmap blended with the original image. See the [Grad-CAM workflow illustration](../../docs/images/gradcam-workflow.svg). These are generated from a real input image and trained checkpoint; the repository does not include fabricated clinical examples.
+
 ## Example
 
 Run from the repository root after installing the ML dependencies and obtaining a trained checkpoint:

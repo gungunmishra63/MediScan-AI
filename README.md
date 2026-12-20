@@ -1,16 +1,18 @@
 # MediScan AI
 
-An educational, end-to-end medical imaging analysis platform combining deep learning, explainability, AI-assisted research, and a web application.
+An educational, end-to-end medical imaging analysis platform combining deep learning, explainability, AI-assisted literature research, and a web application.
 
-> **Important:** This is an educational research prototype, not a medical device. It must not be used to diagnose, treat, or rule out disease. Model outputs can be wrong and require review by qualified healthcare professionals.
+> **Important:** This is an educational research prototype, not a medical device. It must not be used to diagnose, treat, triage, or rule out disease. Model outputs can be wrong and require review by qualified healthcare professionals.
 
-## Project goals
-- Build a documented chest X-ray image-classification research pipeline.
-- Train and evaluate a PyTorch model reproducibly.
-- Visualize model attention with Grad-CAM.
-- Add a controlled LangGraph workflow for result summarization, literature retrieval, and verification.
-- Expose inference through FastAPI.
-- Build a React frontend and MySQL-backed analysis history.
+## Current implementation
+- NIH ChestX-ray14 patient-level preprocessing and ResNet-18 multi-label training pipeline.
+- Class-specific Grad-CAM implementation and image overlay utility.
+- FastAPI backend with upload validation, lazy trained-model inference, optional SQLAlchemy persistence, and analysis history endpoint.
+- LangGraph workflow with structured model-output summarization, optional Tavily literature retrieval, optional Gemini explanation, and a verification node.
+- React + Vite upload dashboard with result, evidence, and warning panels.
+- MySQL schema for minimal analysis metadata, model scores, and evidence URLs.
+
+**Important execution status:** Code scaffolding is committed, but it has not been run end-to-end in this environment. The real NIH dataset has not yet been downloaded, the model has not been trained, and the backend/frontend/database/agent tests still need to be executed. The API intentionally returns MODEL_UNAVAILABLE instead of fake scores until a trained checkpoint exists.
 
 ## Run the real dataset pipeline
 
@@ -21,75 +23,84 @@ A Google Colab notebook is included to download the real NIH ChestX-ray14 datase
 The dataset is not stored in GitHub. The notebook requires a Kaggle account/API token saved in Colab Secrets and enough Google Drive storage. See [NIH dataset source](https://nihcc.app.box.com/v/ChestXray-NIHCC).
 
 ## Project diagrams
-
 **System architecture**
 
 ![MediScan AI system architecture](docs/images/project-architecture.svg)
 
-**Grad-CAM image explanation flow**
+**Grad-CAM workflow**
 
 ![Grad-CAM workflow](docs/images/gradcam-workflow.svg)
 
-## Planned architecture
-```text
-React / Vite frontend
-        |
-        v
-FastAPI backend ---- MySQL (application metadata/history)
-        |
-        +---- PyTorch inference ---- Class scores
-        |                         + Grad-CAM visualization
-        |
-        +---- LangGraph workflow
-                  + Result summarization
-                  + Literature retrieval
-                  + Output verification
-```
+## Architecture
+    React / Vite frontend
+            |
+            v
+    FastAPI backend -------- MySQL (optional metadata/history)
+            |
+            +---- PyTorch ResNet-18 ---- 14 model scores
+            |                         + Grad-CAM (trained checkpoint required)
+            |
+            +---- LangGraph workflow
+                      + Output summarizer
+                      + Tavily literature retrieval (optional key)
+                      + Gemini explanation (optional key)
+                      + Verification node
 
-The trained model is the source of image predictions. An LLM may explain documented model outputs and summarize retrieved literature; it must never invent a diagnosis or modify model scores.
+The trained model is the source of image predictions. LLMs can explain documented model outputs and summarize retrieved literature; they must never invent diagnoses or modify model scores.
 
 ## Repository layout
-```text
-MediScan-AI/
-├── agents/                 # LangGraph workflow and agent components
-├── backend/                # FastAPI application
-├── docs/                   # Architecture and development decisions
-├── frontend/               # React + Vite interface
-├── ml/                     # Data preparation, training, evaluation, inference
-├── tests/                  # Automated tests
-├── .env.example
-├── .gitignore
-└── README.md
-```
+    MediScan-AI/
+    ├── agents/                 # LangGraph state, nodes, and graph
+    ├── backend/                # FastAPI app, inference adapter, persistence, tests
+    ├── database/               # MySQL schema and notes
+    ├── docs/                   # Architecture and development decisions
+    ├── frontend/               # React + Vite dashboard
+    ├── ml/                     # Data preparation, training, explainability
+    ├── notebooks/              # Real NIH dataset Colab pipeline
+    └── .env.example
 
-## Development environment
-Recommended baseline: Python 3.11, Node.js LTS, Git, and VS Code. Use Google Colab or Kaggle GPU for model training when local hardware is limited.
+## Local development (from repository root)
 
-Create a Python virtual environment at the repository root (PowerShell):
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-cd backend
-pip install -r requirements.txt
-```
+Recommended: Python 3.11 and Node.js LTS.
 
-Copy `.env.example` to `.env` and fill in local values. Never commit API keys, database passwords, patient data, or private datasets.
+### Backend
+    py -3.11 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    pip install -r backend/requirements.txt
+    pip install -r ml/requirements-training.txt
+    uvicorn app.main:app --app-dir backend --reload
 
-## Project phases
-1. Repository setup and environment.
-2. Dataset selection, licensing review, and preprocessing (NIH ChestX-ray14 selected; patient-level split scripts added).
-3. PyTorch ResNet-18 baseline and training pipeline added; runtime training/evaluation pending dataset availability.
-4. Grad-CAM explainability.
-5. LangGraph research and verification workflow.
-6. FastAPI services and API tests.
-7. React frontend and database integration.
-8. End-to-end testing, documentation, and deployment preparation.
+Open http://127.0.0.1:8000/docs. Until MODEL_PATH points to the trained checkpoint, upload requests return HTTP 503 with MODEL_UNAVAILABLE.
+
+### Optional database
+Run database/schema/001_initial.sql against MySQL 8+, then set DATABASE_URL in a local .env. The API creates missing ORM tables at startup when DATABASE_URL is set. Without it, inference can run but analysis history is disabled.
+
+### Optional AI agents
+    pip install -r agents/requirements.txt
+
+Set GOOGLE_API_KEY and TAVILY_API_KEY in a local .env to enable Gemini explanation and Tavily literature retrieval. If keys are absent, the workflow reports that those steps were skipped. Never commit .env or API keys.
+
+### Frontend
+In a second terminal:
+    cd frontend
+    npm install
+    npm run dev
+
+The Vite app uses http://127.0.0.1:8000 by default. Set VITE_API_BASE_URL if the backend is hosted elsewhere.
+
+## Important API routes
+- GET /health — model and database readiness.
+- POST /api/v1/analyses — validate image, run model, optionally run agents, and optionally persist.
+- GET /api/v1/analyses/{analysis_id} — retrieve persisted analysis (requires configured database).
+- GET /docs — interactive OpenAPI documentation.
 
 ## Responsible-use principles
-- Use datasets only under terms that permit this development.
+- Use datasets only under their applicable terms and attribution requirements.
 - Document provenance, labels, preprocessing, and known limitations.
-- Use patient-level splits where metadata permits, to reduce data leakage.
+- Use patient-level splits to reduce data leakage.
 - Report class-wise metrics and error analysis, not accuracy alone.
-- Do not expose patient-identifying information in logs or screenshots.
+- Do not expose patient-identifying information in logs or agent prompts.
+- Model scores are uncalibrated and are not clinical probabilities.
+- Grad-CAM is an attribution visualization, not proof of pathology.
 - A benchmark result does not establish clinical safety.

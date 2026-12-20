@@ -3,7 +3,6 @@ from pathlib import Path
 from threading import Lock
 from typing import Any
 from PIL import Image
-import torch
 from app.core.config import get_settings
 
 LABELS = ["Atelectasis", "Cardiomegaly", "Effusion", "Infiltration", "Mass", "Nodule", "Pneumonia", "Pneumothorax", "Consolidation", "Edema", "Emphysema", "Fibrosis", "Pleural_Thickening", "Hernia"]
@@ -12,9 +11,10 @@ _model: Any = None
 _transform: Any = None
 _device: Any = None
 _load_error: str | None = None
+_torch: Any = None
 
 def _load_model() -> bool:
-    global _model, _transform, _device, _load_error
+    global _model, _transform, _device, _load_error, _torch
     if _model is not None:
         return True
     settings = get_settings()
@@ -26,6 +26,8 @@ def _load_model() -> bool:
         if _model is not None:
             return True
         try:
+            import torch
+            _torch = torch
             from ml.models.resnet_baseline import build_model
             from ml.preprocessing.image_transforms import build_image_transform
             requested = settings.model_device
@@ -53,7 +55,7 @@ def predict(image: Image.Image) -> list[dict[str, float | str]]:
     if not _load_model():
         raise RuntimeError(_load_error or "Trained model checkpoint is unavailable.")
     tensor = _transform(image).unsqueeze(0).to(_device)
-    with torch.inference_mode():
+    with _torch.inference_mode():
         logits = _model(tensor)[0]
         scores = torch.sigmoid(logits).detach().cpu().tolist()
     return [{"label": label, "score": float(score), "score_type": "uncalibrated_sigmoid_score"} for label, score in zip(LABELS, scores)]
@@ -65,4 +67,4 @@ def generate_explanation_overlay(image: Image.Image, target_class: int, alpha: f
     from ml.explainability.gradcam import generate_gradcam, create_gradcam_overlay
     tensor = _transform(image).unsqueeze(0).to(_device)
     heatmap, logit = generate_gradcam(_model, tensor, target_class=target_class, target_layer=_model.layer4[-1])
-    return create_gradcam_overlay(image, heatmap, alpha=alpha), float(torch.sigmoid(torch.tensor(logit)).item())
+    return create_gradcam_overlay(image, heatmap, alpha=alpha), float(_torch.sigmoid(_torch.tensor(logit)).item())

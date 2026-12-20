@@ -7,6 +7,7 @@ from ml.evaluation.evaluate_test_set import (
     calculate_per_label_metrics,
     calculate_summary_metrics,
 )
+from ml.evaluation.thresholds import select_f1_thresholds
 
 
 def _arrays():
@@ -62,3 +63,23 @@ def test_summary_includes_image_count_and_macro_metrics():
 def test_invalid_metric_inputs_are_rejected(targets, probabilities):
     with pytest.raises(ValueError):
         calculate_per_label_metrics(targets, probabilities)
+
+
+def test_validation_threshold_selection_finds_separating_cutoff():
+    targets = np.zeros((4, len(LABELS)), dtype=np.int32)
+    probabilities = np.full((4, len(LABELS)), 0.1, dtype=np.float32)
+    targets[:, 0] = [1, 1, 0, 0]
+    probabilities[:, 0] = [0.9, 0.8, 0.2, 0.1]
+    thresholds = select_f1_thresholds(targets, probabilities)
+    assert len(thresholds) == len(LABELS)
+    assert 0.2 < thresholds[0] <= 0.8
+    assert thresholds[1:] == [0.5] * (len(LABELS) - 1)
+
+
+def test_per_label_metrics_apply_distinct_thresholds():
+    targets, probabilities = _arrays()
+    thresholds = [0.5] * len(LABELS)
+    thresholds[0] = 0.85
+    rows = calculate_per_label_metrics(targets, probabilities, thresholds)
+    assert rows[0]["threshold"] == pytest.approx(0.85)
+    assert rows[0]["recall_sensitivity"] == pytest.approx(0.5)

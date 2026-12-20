@@ -28,6 +28,7 @@ def parse_args():
     parser.add_argument("--image-size", type=int, default=224)
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--max-pos-weight", type=float, default=20.0)
     parser.add_argument("--no-pretrained", action="store_true")
     return parser.parse_args()
 
@@ -38,6 +39,31 @@ def set_seed(seed: int):
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
+
+
+def calculate_pos_weights(label_frame, max_weight: float = 20.0) -> torch.Tensor:
+    """Compute capped negative/positive ratios from training labels only.
+
+    A label with no positives or no negatives receives weight 1.0 because its
+    ratio is undefined and it cannot provide a useful class-balance signal.
+    """
+    if max_weight < 1.0:
+        raise ValueError("max_weight must be at least 1.0.")
+
+    missing = set(LABELS) - set(label_frame.columns)
+    if missing:
+        raise ValueError(f"Training labels are missing columns: {sorted(missing)}")
+
+    values = label_frame[LABELS].to_numpy(dtype=np.float64)
+    if values.size == 0 or not np.isin(values, [0.0, 1.0]).all():
+        raise ValueError("Training labels must be a non-empty multi-hot 0/1 matrix.")
+
+    positives = values.sum(axis=0)
+    negatives = values.shape[0] - positives
+    weights = np.ones(len(LABELS), dtype=np.float32)
+    valid = (positives > 0) & (negatives > 0)
+    weights[valid] = np.minimum(negatives[valid] / positives[valid], max_weight)
+    return torch.tensor(weights, dtype=torch.float32)
 
 
 def run_epoch(model, loader, criterion, device, optimizer=None):
@@ -90,8 +116,8 @@ def calculate_metrics(targets, probabilities):
 
 def main():
     args = parse_args()
-    if args.epochs < 1 or args.batch_size < 1 or args.learning_rate <= 0:
-        raise ValueError("epochs, batch size, and learning rate must be positive.")
+    if args.epochs < 1 or args.batch_size < 1 or args.learning_rate <= 0 or args.max_pos_weight < 1:
+        raise ValueError("epochs, batch size, and learning rate must be positive; max-pos-weight must be at least 1.")
 
     set_seed(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -118,7 +144,8 @@ def main():
     )
 
     model = build_model(pretrained=not args.no_pretrained).to(device)
-    criterion = nn.BCEWithLogitsLoss()
+    pos_weight = calculate_pos_weights(train_data.frame, args.max_pos_weight).to(device)
+    criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
 
     best_val_loss = float("inf")
@@ -149,6 +176,7 @@ def main():
                     "seed": args.seed,
                     "epoch": epoch,
                     "validation_loss": val_loss,
+                    "pos_weight": pos_weight.detach().cpu().tolist(),
                 },
                 args.output_dir / "resnet18_best.pt",
             )
@@ -159,6 +187,8 @@ def main():
                 "device": str(device),
                 "seed": args.seed,
                 "labels": LABELS,
+                "pos_weight": pos_weight.detach().cpu().tolist(),
+                "max_pos_weight": args.max_pos_weight,
                 "history": history,
                 "warning": "Research baseline only; not clinically validated.",
             },

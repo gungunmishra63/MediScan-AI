@@ -28,5 +28,17 @@ python -m pip install -r ml/requirements-training.txt
 
 Dataset download, folder layout, and preprocessing commands are documented in [data/README.md](data/README.md). Keep raw data and model artifacts out of Git.
 
+## Baseline model added
+- `models/resnet_baseline.py`: ResNet-18 with 14 independent output logits.
+- `training/train_baseline.py`: reproducible training loop using BCEWithLogitsLoss and Adam; saves the best validation-loss checkpoint and JSON training history.
+- Metrics include micro/macro F1, macro precision/recall, and macro ROC-AUC where mathematically defined.
+
+Run from the repository root after downloading the dataset and preparing split CSVs:
+```powershell
+python -m ml.training.train_baseline --splits-dir ml/data/processed/splits --image-root ml/data/raw/images --epochs 5 --batch-size 16
+```
+
+If the runtime has no internet access for pretrained weights, add `--no-pretrained`. Install the PyTorch build appropriate to the runtime using https://pytorch.org/get-started/locally/.
+
 ## Next
-After the dataset is available locally, run preprocessing and integrity checks, inspect class balance, then implement the baseline model and training loop.
+After data becomes available, run preprocessing, integrity checks, and class-balance review before training. Then evaluate on the held-out test split; do not use the test split to tune the model.

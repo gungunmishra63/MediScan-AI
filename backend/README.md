@@ -16,6 +16,7 @@ From the repository root:
 python -m venv .venv
 # activate the environment, then:
 pip install -r backend/requirements.txt
+pip install -r ml/requirements.txt
 pip install -r ml/requirements-training.txt
 uvicorn app.main:app --app-dir backend --reload
 ```

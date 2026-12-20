@@ -43,7 +43,7 @@
 - [ ] Run backend unit/integration tests against a configured MySQL instance.
 - [x] Return class-specific Grad-CAM overlay with analysis response (not stored with the image).
 - [x] Persist and retrieve traceable agent evidence URLs and snippets.
-- [ ] Persist agent explanations and verification metadata.
+- [x] Persist agent explanations and verification metadata.
 
 ## Phase 7 — Frontend
 - [x] Add React/Vite upload dashboard and result view.

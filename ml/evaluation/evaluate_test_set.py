@@ -28,7 +28,7 @@ from torch.utils.data import DataLoader
 
 
 def calculate_per_label_metrics(
-    targets: np.ndarray, probabilities: np.ndarray, threshold: float = 0.5
+    targets: np.ndarray, probabilities: np.ndarray, thresholds: float | list[float] = 0.5
 ) -> list[dict]:
     """Return threshold metrics and ranking metrics for each finding."""
     if targets.ndim != 2 or probabilities.shape != targets.shape:
@@ -39,10 +39,11 @@ def calculate_per_label_metrics(
         raise ValueError("targets must contain only binary 0/1 values.")
     if not np.isfinite(probabilities).all() or (probabilities < 0).any() or (probabilities > 1).any():
         raise ValueError("probabilities must be finite values between 0 and 1.")
-    if not 0 <= threshold <= 1:
-        raise ValueError("threshold must be between 0 and 1.")
+    threshold_values = np.full(len(LABELS), float(thresholds)) if np.isscalar(thresholds) else np.asarray(thresholds, dtype=np.float64)
+    if threshold_values.shape != (len(LABELS),) or not np.isfinite(threshold_values).all() or (threshold_values < 0).any() or (threshold_values > 1).any():
+        raise ValueError(f"thresholds must contain {len(LABELS)} finite values between 0 and 1.")
 
-    predictions = (probabilities >= threshold).astype(np.int32)
+    predictions = (probabilities >= threshold_values.reshape(1, -1)).astype(np.int32)
     rows = []
     for index, label in enumerate(LABELS):
         truth = targets[:, index].astype(np.int32)
@@ -55,7 +56,7 @@ def calculate_per_label_metrics(
             "label": label,
             "support_positive": positives,
             "support_negative": negatives,
-            "threshold": float(threshold),
+            "threshold": float(threshold_values[index]),
             "precision": float(precision_score(truth, predicted, zero_division=0)),
             "recall_sensitivity": float(recall_score(truth, predicted, zero_division=0)),
             "f1": float(f1_score(truth, predicted, zero_division=0)),
@@ -69,13 +70,14 @@ def calculate_per_label_metrics(
 
 
 def calculate_summary_metrics(targets: np.ndarray, probabilities: np.ndarray, per_label: list[dict]) -> dict:
-    predictions = (probabilities >= 0.5).astype(np.int32)
+    thresholds = np.asarray([row["threshold"] for row in per_label], dtype=np.float64)
+    predictions = (probabilities >= thresholds.reshape(1, -1)).astype(np.int32)
     aucs = [row["roc_auc"] for row in per_label if row["roc_auc"] is not None]
     aps = [row["average_precision"] for row in per_label if row["average_precision"] is not None]
     return {
         "images_evaluated": int(targets.shape[0]),
         "labels": len(LABELS),
-        "threshold": 0.5,
+        "threshold_method": "per-label F1-maximizing thresholds selected on validation split",
         "micro_f1": float(f1_score(targets, predictions, average="micro", zero_division=0)),
         "macro_f1": float(f1_score(targets, predictions, average="macro", zero_division=0)),
         "macro_precision": float(precision_score(targets, predictions, average="macro", zero_division=0)),
@@ -142,7 +144,11 @@ def main():
 
     targets = np.concatenate(all_targets, axis=0)
     probabilities = np.concatenate(all_probabilities, axis=0)
-    per_label = calculate_per_label_metrics(targets, probabilities)
+    thresholds = checkpoint.get("validation_thresholds")
+    if thresholds is None:
+        # Backward compatibility for older checkpoints created before threshold selection.
+        thresholds = [0.5] * len(LABELS)
+    per_label = calculate_per_label_metrics(targets, probabilities, thresholds)
     summary = calculate_summary_metrics(targets, probabilities, per_label)
     report = {
         "model_checkpoint": str(args.checkpoint),
@@ -150,6 +156,7 @@ def main():
         "device": str(device),
         "checkpoint_epoch": checkpoint.get("epoch"),
         "checkpoint_validation_loss": checkpoint.get("validation_loss"),
+        "threshold_selection": checkpoint.get("threshold_selection", "legacy fixed 0.5 threshold"),
         "summary": summary,
         "per_label": per_label,
     }

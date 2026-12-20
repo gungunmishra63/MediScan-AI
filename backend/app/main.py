@@ -11,7 +11,7 @@ from app.schemas import HealthResponse, AnalysisResult
 from app.db import database_enabled, get_db, init_database
 from app.services.image_validation import read_validated_image
 from app.services.inference import LABELS, model_status, predict, generate_explanation_overlay
-from app.services.persistence import get_analysis, save_analysis, save_evidence
+from app.services.persistence import get_analysis, save_analysis, save_evidence, save_agent_result
 
 settings = get_settings()
 app = FastAPI(title=settings.app_name, version="0.3.0", description="Research-only chest X-ray image analysis prototype.")
@@ -70,6 +70,7 @@ async def create_analysis(file: UploadFile = File(...), db: Session | None = Dep
         agent_warnings.append("Agent workflow is not installed. Install agents/requirements.txt to enable it.")
     except Exception as exc:
         agent_warnings.append(f"Agent workflow unavailable: {type(exc).__name__}.")
+    save_agent_result(db, analysis_id, agent_explanation, verification)
 
     return AnalysisResult(analysis_id=analysis_id, status="completed", filename=file.filename or "uploaded-image", created_at=datetime.now(timezone.utc), findings=findings, gradcam_available=gradcam_overlay_base64 is not None, gradcam_label=gradcam_label if gradcam_overlay_base64 else None, gradcam_overlay_base64=gradcam_overlay_base64, agent_explanation=agent_explanation, evidence=evidence, agent_warnings=agent_warnings, verification=verification)
 
@@ -84,4 +85,4 @@ def read_analysis(analysis_id: str, db: Session | None = Depends(get_db)):
     from app.models import EvidenceSource
     sources = db.scalars(select(EvidenceSource).where(EvidenceSource.analysis_id == analysis_id)).all()
     evidence = [{"title": item.title, "url": item.url, "content": item.source_snippet or ""} for item in sources]
-    return AnalysisResult(analysis_id=row.analysis_id, status=row.status, filename="uploaded-image", created_at=row.created_at, findings=findings, evidence=evidence, gradcam_available=False, agent_warnings=["Grad-CAM overlays and generated agent explanations are returned only with the original upload response and are not persisted." ])
+    return AnalysisResult(analysis_id=row.analysis_id, status=row.status, filename="uploaded-image", created_at=row.created_at, findings=findings, evidence=evidence, agent_explanation=row.agent_explanation, verification=row.verification_json, gradcam_available=False, agent_warnings=["Grad-CAM overlays are returned only with the original upload response and are not persisted." ])

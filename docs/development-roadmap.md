@@ -1,57 +1,56 @@
 # Development Roadmap
 
 ## Phase 1 — Repository and environment
-- [x] Create dedicated repository.
-- [x] Add overview, architecture, safe environment template, and ignore rules.
-- [ ] Clone locally and create Python virtual environment.
-- [ ] Verify Python, Git, and Node.js.
+- [x] Create dedicated repository and initial documentation.
+- [x] Add environment template and ignore rules.
+- [ ] Clone locally and verify Python, Git, and Node.js.
 
 ## Phase 2 — Dataset and preprocessing
 - [x] Select NIH ChestX-ray14 and document attribution/use terms.
 - [x] Document multi-label class mapping and dataset limitations.
-- [x] Add patient-level train/validation/test split script.
-- [x] Add split integrity and optional image existence validation.
-- [x] Document local dataset layout; keep raw data outside Git.
-- [x] Add PyTorch multi-label Dataset and consistent image transforms.
-- [x] Add unit tests for label parsing and patient split isolation.
-- [x] Add a Google Colab notebook that downloads the real NIH ChestX-ray14 dataset from its Kaggle mirror and runs the project pipeline.
-- [ ] Execute the notebook with Kaggle credentials and confirm all 112,120 images and metadata are present.
-- [ ] Run preprocessing after the dataset is downloaded.
-- [ ] Review class balance and image quality.
+- [x] Add patient-level train/validation/test split script and integrity validation.
+- [x] Add PyTorch Dataset, consistent transforms, and preprocessing tests.
+- [x] Add Colab notebook for the real NIH dataset pipeline.
+- [ ] Execute notebook and confirm dataset files and metadata.
+- [ ] Run preprocessing and review class balance/image quality.
 
 ## Phase 3 — Deep learning
-- [x] Add ResNet-18 multi-label baseline architecture.
-- [x] Add BCEWithLogitsLoss training loop and reproducible seed handling.
+- [x] Add ResNet-18 multi-label architecture and training loop.
 - [x] Add validation metrics and best-checkpoint saving.
-- [ ] Run training after the dataset and runtime are available.
-- [ ] Evaluate once on the held-out test split and perform error analysis.
-- [ ] Track experiments and keep model artifacts out of Git.
+- [ ] Train on the real dataset using GPU runtime.
+- [ ] Evaluate once on held-out patient-level test split and perform error analysis.
 
 ## Phase 4 — Explainability
-- [x] Implement class-specific Grad-CAM for the ResNet-18 final convolutional block.
-- [x] Add image overlay generation and a command-line tool that saves input, heatmap, and overlay PNGs.
-- [x] Add unit tests for heatmap normalization and overlay dimensions.
-- [x] Add architecture and Grad-CAM workflow SVG diagrams to the documentation.
-- [x] Document that heatmaps are model-attribution visualizations, not proof of pathology.
-- [ ] Run the tests and generate real sample overlays after the dataset and trained checkpoint are available.
+- [x] Implement class-specific Grad-CAM and overlay CLI.
+- [x] Add tests and workflow diagrams.
+- [ ] Generate and review real overlays from a trained checkpoint.
 
 ## Phase 5 — Agent workflow
-- Define typed state and controlled tool boundaries.
-- Retrieve literature with source URLs.
-- Verify generated text and reject unsupported claims.
-- Keep LLM text separate from model predictions.
+- [x] Add typed LangGraph state and controlled node boundaries.
+- [x] Add optional Tavily literature retrieval with retained HTTPS URLs.
+- [x] Add optional Gemini evidence summarizer.
+- [x] Add deterministic verification metadata and safety warnings.
+- [x] Keep raw images and identifiers out of agent prompts; preserve model findings.
+- [ ] Execute agent tests and validate real retrieval/model-provider behavior.
 
 ## Phase 6 — Backend and database
-- Implement FastAPI routes, validation, inference, and orchestration.
-- Design MySQL schema for minimal application metadata.
-- Add unit and integration tests.
+- [x] Add FastAPI health, image validation, and analysis endpoints.
+- [x] Add lazy ResNet-18 inference adapter; fail closed when checkpoint is absent.
+- [x] Add optional SQLAlchemy persistence and analysis history endpoint.
+- [x] Add MySQL schema for analysis metadata, scores, and evidence.
+- [x] Connect optional LangGraph workflow to the analysis endpoint.
+- [ ] Run backend unit/integration tests and verify MySQL behavior.
+- [ ] Persist agent evidence and Grad-CAM artifact references.
 
 ## Phase 7 — Frontend
-- Build upload and result views.
-- Display scores, limitations, and optional Grad-CAM.
-- Add history after API/database contracts stabilize.
+- [x] Add React/Vite upload dashboard and result view.
+- [x] Display model scores, agent explanation, evidence links, and warnings.
+- [ ] Run production build and test API integration in a browser.
+- [ ] Add persisted analysis history and Grad-CAM display.
 
 ## Phase 8 — Quality and delivery
-- Run tests and security checks.
-- Document setup, data provenance, limitations, and reproducibility.
-- Prepare deployment configuration without committing secrets.
+- [ ] Run full test suite, dependency/security checks, and end-to-end validation.
+- [ ] Document reproducible results, data provenance, limitations, and deployment.
+- [ ] Prepare deployment configuration without committing secrets or medical images.
+
+**Status note:** Code scaffolding is committed, but local/GPU execution and real-data validation are still pending. Do not describe the model as trained or clinically validated.

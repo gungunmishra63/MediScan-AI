@@ -13,7 +13,7 @@ SessionLocal = sessionmaker(bind=_engine, autoflush=False, autocommit=False) if 
 
 def init_database() -> None:
     if _engine is not None:
-        from app.models import Analysis, AnalysisFinding  # noqa: F401
+        from app.models import Analysis, AnalysisFinding, EvidenceSource  # noqa: F401
         Base.metadata.create_all(bind=_engine)
 
 def get_db() -> Generator[Session | None, None, None]:

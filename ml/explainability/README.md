@@ -39,3 +39,14 @@ The selected logit is a raw model score, not a calibrated probability. To displa
 - A visually plausible heatmap does not establish model correctness or clinical validity.
 - Explain one class at a time. Different output classes can produce different heatmaps.
 - Always display the original image and heatmap together, and retain the research-only disclaimer.
+
+
+## Generate saved PNG files
+Install the optional dependencies and use the command-line entry point:
+```powershell
+python -m pip install -r ml/requirements-explainability.txt
+python -m ml.explainability.generate_gradcam --image path/to/chest_xray.png --checkpoint ml/artifacts/resnet18_best.pt --label Atelectasis
+```
+It saves the original input, colorized heatmap, and overlay PNG to `ml/artifacts/gradcam/`. The model checkpoint and a real dataset image are required. Generated result images are not committed to Git because no trained checkpoint or dataset is available in the current remote-only workflow.
+
+![Grad-CAM workflow](../../docs/images/gradcam-workflow.svg)

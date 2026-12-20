@@ -15,9 +15,10 @@ python -m ml.evaluation.evaluate_test_set \
 The script loads the saved ResNet-18 checkpoint, verifies its architecture and label order, runs inference on `test.csv` without gradients, and writes:
 
 - `test_metrics.json`: run metadata, aggregate metrics, and all per-label metrics.
-- `per_label_metrics.csv`: one row for each of the 14 findings.
+- `per_label_metrics.csv`: one row for each of the 14 findings, including threshold and TP/FP/TN/FN counts.
+- `confusion_matrix.csv`: compact per-finding confusion-matrix counts for error analysis.
 
-Per-label metrics include positive/negative support, precision, recall/sensitivity, F1, specificity, accuracy, ROC-AUC, and average precision. ROC-AUC is left null when a label has no positive or no negative test examples. Average precision is left null when a label has no positive test examples.
+Per-label metrics include positive/negative support, TP/FP/TN/FN counts, precision, recall/sensitivity, F1, specificity, accuracy, ROC-AUC, and average precision. ROC-AUC is left null when a label has no positive or no negative test examples. Average precision is left null when a label has no positive test examples.
 
 Training now selects one F1-maximizing threshold per label from the validation split after the best checkpoint has been selected by validation loss. Those frozen thresholds are stored in `validation_thresholds` inside the checkpoint and applied once to the held-out test split. Labels without both positive and negative validation examples fall back to 0.5. The report records each label's threshold and the selection method.
 

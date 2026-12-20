@@ -1,16 +1,23 @@
 """FastAPI application entry point."""
-from uuid import uuid4
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from datetime import datetime, timezone
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.schemas import HealthResponse, AnalysisResult
+from app.db import database_enabled, get_db, init_database
 from app.services.image_validation import read_validated_image
 from app.services.inference import model_status, predict
-from datetime import datetime, timezone
+from app.services.persistence import get_analysis, save_analysis
 
 settings = get_settings()
-app = FastAPI(title=settings.app_name, version="0.1.0", description="Research-only chest X-ray image analysis prototype.")
+app = FastAPI(title=settings.app_name, version="0.2.0", description="Research-only chest X-ray image analysis prototype.")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["*"])
+
+@app.on_event("startup")
+def startup():
+    if database_enabled():
+        init_database()
 
 @app.get("/", tags=["meta"])
 def root():
@@ -19,17 +26,42 @@ def root():
 @app.get("/health", response_model=HealthResponse, tags=["health"])
 def health():
     loaded, _ = model_status()
-    return HealthResponse(status="ok" if loaded else "degraded", service=settings.app_name, model_loaded=loaded, database_configured=bool(settings.database_url or settings.mysql_database),)
+    db_enabled = database_enabled()
+    return HealthResponse(status="ok" if loaded else "degraded", service=settings.app_name, model_loaded=loaded, database_enabled=db_enabled)
 
 @app.post(f"{settings.api_v1_prefix}/analyses", response_model=AnalysisResult, tags=["analysis"])
-async def create_analysis(file: UploadFile = File(...)):
-    _, image = await read_validated_image(file, max_bytes=settings.max_upload_bytes, allowed_types=settings.allowed_image_types)
+async def create_analysis(file: UploadFile = File(...), db: Session | None = Depends(get_db)):
+    image_bytes, image = await read_validated_image(file, max_bytes=settings.max_upload_bytes, allowed_types=settings.allowed_image_types)
     try:
         findings = predict(image)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_UNAVAILABLE", "message": str(exc)}) from exc
-    return AnalysisResult(analysis_id=str(uuid4()), status="completed", filename=file.filename or "uploaded-image", created_at=datetime.now(timezone.utc), findings=findings, gradcam_available=False, explanation="Scores are raw outputs transformed with sigmoid and are not calibrated clinical probabilities.")
 
-@app.get(f"{settings.api_v1_prefix}/analyses/{{analysis_id}}", tags=["analysis"])
-def get_analysis(analysis_id: str):
-    raise HTTPException(status_code=501, detail="Analysis history persistence is being added in the database phase.")
+    analysis_id = save_analysis(db, image_bytes, file.filename, findings)
+    agent_explanation = None
+    evidence = []
+    agent_warnings = []
+    verification = None
+    try:
+        from agents.graph import run_analysis_agents
+        agent_result = run_analysis_agents(analysis_id, findings)
+        agent_explanation = agent_result.get("explanation")
+        evidence = agent_result.get("evidence", [])
+        agent_warnings = agent_result.get("warnings", [])
+        verification = agent_result.get("verification")
+    except ImportError:
+        agent_warnings.append("Agent workflow is not installed. Install agents/requirements.txt to enable it.")
+    except Exception as exc:
+        agent_warnings.append(f"Agent workflow unavailable: {type(exc).__name__}.")
+
+    return AnalysisResult(analysis_id=analysis_id, status="completed", filename=file.filename or "uploaded-image", created_at=datetime.now(timezone.utc), findings=findings, gradcam_available=False, agent_explanation=agent_explanation, evidence=evidence, agent_warnings=agent_warnings, verification=verification)
+
+@app.get(f"{settings.api_v1_prefix}/analyses/{{analysis_id}}", response_model=AnalysisResult, tags=["analysis"])
+def read_analysis(analysis_id: str, db: Session | None = Depends(get_db)):
+    if db is None:
+        raise HTTPException(status_code=503, detail={"code": "DATABASE_DISABLED", "message": "Set DATABASE_URL to enable persistent analysis history."})
+    row = get_analysis(db, analysis_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Analysis not found.")
+    findings = [{"label": item.label, "score": item.sigmoid_score, "score_type": item.score_type} for item in row.findings]
+    return AnalysisResult(analysis_id=row.analysis_id, status=row.status, filename=row.original_filename or "uploaded-image", created_at=row.created_at, findings=findings, gradcam_available=False, agent_warnings=["Agent explanations are not yet persisted in the database." ])

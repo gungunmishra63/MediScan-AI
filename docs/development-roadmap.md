@@ -7,11 +7,13 @@
 - [ ] Verify Python, Git, and Node.js.
 
 ## Phase 2 — Dataset and preprocessing
-- Confirm public dataset terms and provenance.
-- Document class labels, patient grouping, and known biases.
-- Implement reproducible image loading and transformations.
-- Create patient-aware splits where metadata allows.
-- Keep raw data outside Git.
+- [x] Select NIH ChestX-ray14 and document attribution/use terms.
+- [x] Document multi-label class mapping and dataset limitations.
+- [x] Add patient-level train/validation/test split script.
+- [x] Add split integrity and optional image existence validation.
+- [x] Document local dataset layout; keep raw data outside Git.
+- [ ] Run preprocessing after the dataset is available locally.
+- [ ] Review class balance and image quality.
 
 ## Phase 3 — Deep learning
 - Establish a baseline and select a transfer-learning architecture.

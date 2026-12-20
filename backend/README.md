@@ -6,7 +6,7 @@ The backend validates uploaded images and calls the project's trained ResNet-18 
 - `app/main.py`: API routes and app configuration.
 - `app/core/config.py`: environment-backed settings.
 - `app/services/image_validation.py`: MIME, size, image integrity, and dimensions checks.
-- `app/services/inference.py`: lazy loading of the trained model and 14-label inference.
+- `app/services/inference.py`: lazy loading of the trained model, 14-label inference, and class-specific Grad-CAM overlay generation.
 - `tests/`: image-validation tests.
 
 ## Run locally

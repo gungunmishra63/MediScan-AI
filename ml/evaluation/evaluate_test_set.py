@@ -52,10 +52,16 @@ def calculate_per_label_metrics(
         negatives = int(len(truth) - positives)
         true_negative = int(((truth == 0) & (predicted == 0)).sum())
         false_positive = int(((truth == 0) & (predicted == 1)).sum())
+        false_negative = int(((truth == 1) & (predicted == 0)).sum())
+        true_positive = int(((truth == 1) & (predicted == 1)).sum())
         row = {
             "label": label,
             "support_positive": positives,
             "support_negative": negatives,
+            "true_positive": true_positive,
+            "false_positive": false_positive,
+            "true_negative": true_negative,
+            "false_negative": false_negative,
             "threshold": float(threshold_values[index]),
             "precision": float(precision_score(truth, predicted, zero_division=0)),
             "recall_sensitivity": float(recall_score(truth, predicted, zero_division=0)),
@@ -164,15 +170,22 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     json_path = args.output_dir / "test_metrics.json"
     csv_path = args.output_dir / "per_label_metrics.csv"
+    confusion_path = args.output_dir / "confusion_matrix.csv"
     with json_path.open("w", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(per_label[0].keys()))
         writer.writeheader()
         writer.writerows(per_label)
+    with confusion_path.open("w", encoding="utf-8", newline="") as handle:
+        fields = ["label", "true_negative", "false_positive", "false_negative", "true_positive"]
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows({key: row[key] for key in fields} for row in per_label)
 
     print(json.dumps(summary, indent=2))
     print(f"Per-label report: {csv_path.resolve()}")
+    print(f"Confusion matrix counts: {confusion_path.resolve()}")
     print(f"Full report: {json_path.resolve()}")
 
 

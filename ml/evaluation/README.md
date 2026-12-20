@@ -19,8 +19,10 @@ The script loads the saved ResNet-18 checkpoint, verifies its architecture and l
 
 Per-label metrics include positive/negative support, precision, recall/sensitivity, F1, specificity, accuracy, ROC-AUC, and average precision. ROC-AUC is left null when a label has no positive or no negative test examples. Average precision is left null when a label has no positive test examples.
 
-The initial threshold is 0.5 for threshold-based metrics only. It is a reporting baseline, not a clinically meaningful cutoff. ROC-AUC and average precision evaluate ranking across thresholds. The model's sigmoid outputs are uncalibrated scores, not clinical probabilities.
+Training now selects one F1-maximizing threshold per label from the validation split after the best checkpoint has been selected by validation loss. Those frozen thresholds are stored in `validation_thresholds` inside the checkpoint and applied once to the held-out test split. Labels without both positive and negative validation examples fall back to 0.5. The report records each label's threshold and the selection method.
 
-Do not use test metrics to tune the model or choose thresholds. If threshold selection is needed for a research comparison, define the method on validation data first, freeze it, then evaluate once on the test set. Patient-level splits are required to reduce leakage.
+ROC-AUC and average precision evaluate ranking across thresholds and do not depend on the selected operating threshold. The model's sigmoid outputs are uncalibrated scores, not clinical probabilities. F1-maximizing thresholds are research operating points that depend on the validation distribution; they are not clinical cutoffs.
+
+Never use test metrics to tune the model or choose thresholds. Patient-level splits are required to reduce leakage.
 
 This is an educational research workflow, not a diagnostic product. Results are not clinically validated and must not guide diagnosis or treatment.

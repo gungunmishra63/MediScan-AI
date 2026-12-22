@@ -12,7 +12,7 @@
 ![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black)
 ![License](https://img.shields.io/badge/Project-Educational%20Research-blue)
 
-**[Live frontend](https://medi-scan-ai-lilac-chi.vercel.app) · [Backend health](https://mediscan-ai-hj9k.onrender.com/health) · [Open the Colab pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [Repository issues](https://github.com/gungunmishra63/MediScan-AI/issues)**
+<a href="https://medi-scan-ai-lilac-chi.vercel.app"><img src="https://img.shields.io/badge/🚀_Live_Demo-Open_MediScan_AI-6C63FF?style=for-the-badge" alt="Open MediScan AI Live Demo" /></a>\n\n**[🌐 Live Website](https://medi-scan-ai-lilac-chi.vercel.app) · [Backend health](https://mediscan-ai-hj9k.onrender.com/health) · [Open the Colab pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [Repository issues](https://github.com/gungunmishra63/MediScan-AI/issues)**
 
 </div>
 

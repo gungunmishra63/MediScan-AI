@@ -12,7 +12,7 @@
 ![React](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black)
 ![License](https://img.shields.io/badge/Project-Educational%20Research-blue)
 
-**[Explore the repository](https://github.com/gungunmishra63/MediScan-AI) · [Open the Colab pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [Report an issue](https://github.com/gungunmishra63/MediScan-AI/issues)**
+**[Live frontend](https://medi-scan-ai-lilac-chi.vercel.app) · [Backend health](https://mediscan-ai-hj9k.onrender.com/health) · [Open the Colab pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb) · [Repository issues](https://github.com/gungunmishra63/MediScan-AI/issues)**
 
 </div>
 
@@ -54,7 +54,15 @@ The project is designed to make the machine-learning workflow inspectable: from 
 
 ## 🏗️ System architecture
 
-![MediScan AI architecture](docs/images/project-architecture.svg)
+![MediScan AI system architecture](docs/images/project-architecture.svg)
+
+<p align="center"><sub>End-to-end view of the React client, FastAPI inference service, ResNet-18 model, explainability layer, and optional research integrations.</sub></p>
+
+### Explainability preview
+
+![Grad-CAM workflow](docs/images/gradcam-workflow.svg)
+
+<p align="center"><sub>Grad-CAM highlights image regions that influence a selected model output. It is an attribution aid, not a clinical explanation.</sub></p>
 
 ### Analysis flow
 
@@ -105,11 +113,15 @@ The frontend's **Performance dashboard** can load the generated `test_metrics.js
 | Optional LangGraph, Gemini, and Tavily integrations | Implemented as optional workflows |
 | MySQL schema and optional persistence | Implemented |
 | GitHub Actions backend/frontend and ML test workflows | Passing |
-| NIH dataset download and verification | **Not yet run** |
-| Real model training and trained checkpoint | **Not yet completed** |
-| Real held-out test report and end-to-end live inference | **Pending real data/GPU execution** |
+| NIH ChestX-ray14 download and verification | **Completed** — 112,120 PNG images and metadata verified in Colab |
+| Patient-level train/validation/test split | **Completed** — 78,074 / 17,610 / 16,436 images; patient separation checks passed |
+| ResNet-18 training | **Completed** — 3-epoch baseline training run |
+| Held-out evaluation artifacts | **Generated** — test metrics, per-label metrics, and confusion-matrix CSV |
+| Grad-CAM examples | **Generated** — heatmap and overlay artifacts saved |
+| Trained checkpoint | **Saved** — `resnet18_best.pt` (42.74 MB) in Google Drive; intentionally not committed to Git |
+| Live backend inference | **Pending** — checkpoint still needs to be configured on the Render service and verified end-to-end |
 
-The repository contains the pipeline and application code, not a trained model or NIH image files. The API intentionally reports `MODEL_UNAVAILABLE` when no trained checkpoint exists rather than returning fabricated predictions.
+The trained weights and experiment artifacts are retained in Google Drive rather than this repository to avoid committing large binary files. The deployed API must not be considered model-ready until `/health` reports `model_loaded: true` and a real upload test succeeds.
 
 ## 🚀 Run the real ML pipeline
 
@@ -117,12 +129,15 @@ A Google Colab notebook is provided for the data and GPU-dependent steps.
 
 **[Open MediScan AI — Real NIH ChestX-ray14 Colab Pipeline](https://colab.research.google.com/github/gungunmishra63/MediScan-AI/blob/main/notebooks/MediScan_AI_Real_NIH_ChestXray14_Pipeline.ipynb)**
 
-The notebook is intended to:
-1. Access the NIH ChestX-ray14 dataset through its Kaggle mirror.
-2. Prepare patient-level train, validation, and test splits.
-3. Train the ResNet-18 baseline on a GPU.
-4. Evaluate the held-out test split.
-5. Generate Grad-CAM visualizations and save artifacts.
+The notebook was run in Google Colab with a GPU runtime. The completed run:
+1. Downloaded and verified 112,120 NIH ChestX-ray14 PNG images and the metadata CSV.
+2. Created patient-separated train, validation, and test splits (78,074 / 17,610 / 16,436 images).
+3. Trained a ResNet-18 baseline for 3 epochs.
+4. Generated held-out test metrics and per-label evaluation files.
+5. Generated Grad-CAM heatmap and overlay examples.
+6. Saved the 42.74 MB `resnet18_best.pt` checkpoint and experiment artifacts to Google Drive.
+
+The checkpoint is not stored in GitHub. Configure it on the backend host as a private deployment artifact before expecting live predictions.
 
 **You will need:** a Kaggle account and API token configured in Colab Secrets, sufficient Google Drive storage, and a suitable Colab GPU runtime. The dataset is not included in this repository.
 
@@ -283,12 +298,14 @@ MediScan-AI/
 
 ## 🗺️ Roadmap
 
-- [ ] Download and verify the real NIH ChestX-ray14 dataset in Colab.
-- [ ] Train the baseline model and retain reproducible training artifacts.
-- [ ] Evaluate once on the held-out test split and review per-label errors.
-- [ ] Validate checkpoint loading and end-to-end API inference.
-- [ ] Test optional database and AI-provider integrations with safe sample data.
-- [ ] Document real results only after the corresponding experiments have run.
+- [x] Download and verify the NIH ChestX-ray14 dataset in Colab (112,120 images).
+- [x] Create patient-separated train, validation, and test splits.
+- [x] Train the ResNet-18 baseline and save the checkpoint outside Git.
+- [x] Generate held-out evaluation files and Grad-CAM examples.
+- [ ] Configure the trained checkpoint on Render and verify `model_loaded: true`.
+- [ ] Run an end-to-end upload test from the deployed React frontend.
+- [ ] Review per-label metrics and document numeric results from the saved test report.
+- [ ] Validate optional database and AI-provider integrations with safe sample data.
 
 ## 🙌 Acknowledgements
 
